@@ -1,31 +1,54 @@
-import { Container } from "./ui";
-import { TRUST } from "./content";
+"use client";
 
+import { useRef } from "react";
+import { Container } from "./kit/layout";
+import { TRUST } from "./content";
+import { useBeat } from "./motion/store";
+
+/** The quiet band right under the hero: what Routcore automates, and what it plugs into. */
 export function TrustStrip() {
+  const ref = useRef<HTMLElement>(null);
+  useBeat("trust", ref);
+
   return (
-    <div className="border-y border-rc-line bg-white">
-      <Container className="flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
-        <p className="flex flex-wrap items-center gap-2.5 text-[14px] text-rc-muted">
-          <span>{TRUST.functionsLabel}</span>
-          {TRUST.functions.map((fn, i) => (
-            <span key={fn} className="flex items-center gap-2.5">
-              {i > 0 && <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-rc-faint" />}
-              <span className="font-medium text-rc-ink">{fn}</span>
-            </span>
-          ))}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] text-rc-muted">{TRUST.toolsLabel}</span>
-          {TRUST.tools.map((tool) => (
-            <span
-              key={tool}
-              className="rounded-full border border-rc-line px-3 py-1 text-[13px] text-rc-body"
-            >
-              {tool}
-            </span>
-          ))}
+    <section
+      id="trust"
+      ref={ref}
+      data-rc-open
+      className="relative scroll-mt-16 border-y border-rc-line bg-white py-6 supports-[backdrop-filter]:bg-white/70 supports-[backdrop-filter]:backdrop-blur-md"
+    >
+      <Container className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+          <p className="shrink-0 text-[14px] text-rc-muted sm:w-40">{TRUST.functionsLabel}</p>
+          {/* Each item owns a leading dot; the list is pulled left inside a clipping wrapper, so a dot that lands at the start of a line is clipped and never shows. */}
+          <div className="overflow-hidden">
+            <ul className="-ml-6 flex flex-wrap text-[14.5px] font-medium text-rc-ink-2">
+              {TRUST.functions.map((fn) => (
+                <li
+                  key={fn}
+                  className="relative whitespace-nowrap pl-6 before:absolute before:left-[10px] before:top-1/2 before:size-[3px] before:-translate-y-1/2 before:rounded-full before:bg-rc-muted"
+                >
+                  {fn}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <p className="shrink-0 text-[14px] text-rc-muted sm:w-40">{TRUST.toolsLabel}</p>
+          <ul className="flex flex-wrap gap-1.5">
+            {TRUST.tools.map((tool) => (
+              <li
+                key={tool}
+                className="whitespace-nowrap rounded-full border border-rc-line px-2.5 py-1 text-[13px] leading-snug text-rc-body"
+              >
+                {tool}
+              </li>
+            ))}
+          </ul>
         </div>
       </Container>
-    </div>
+    </section>
   );
 }

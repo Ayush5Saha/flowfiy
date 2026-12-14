@@ -1,64 +1,102 @@
-import { Check, Minus } from "lucide-react";
-import { CARD, Section, SectionHeader } from "./ui";
+"use client";
+
+import { useRef } from "react";
+import { Check } from "lucide-react";
+import { Container, SECTION_PAD, SectionHeading } from "./kit/layout";
+import { Card } from "./kit/surface";
+import { cn } from "./kit/cn";
 import { COMPARISON } from "./content";
+import { useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
 
-/**
- * Each of the 3 cells carries its own horizontal padding (not the row), so
- * the "With Routcore" cell's teal band can run flush to the card's rounded,
- * overflow-hidden right edge. The header repeats the same icons the data
- * rows use, at the same padding, so its labels line up with the text below
- * them instead of just guessing at the right offset.
- */
+/** Screen-reader labels (UI, not in content.ts). */
+const CAPTION = "Before and after Routcore, by task";
+const TOPIC_HEAD = "Task";
+
+const label = "text-[12.5px] font-semibold uppercase tracking-[0.1em]";
+
 export function Comparison() {
+  const ref = useRef<HTMLElement>(null);
+
+  useBeat("outcomes", ref);
+  useReveal(ref);
+
   return (
-    <Section id="outcomes" tone="white">
-      <SectionHeader eyebrow={COMPARISON.eyebrow} title={COMPARISON.title} body={COMPARISON.body} />
-      <div className={`mt-12 ${CARD} overflow-hidden`}>
-        <div className="hidden grid-cols-[1fr_1.15fr_1.15fr] border-b border-rc-line bg-rc-bg text-[13px] font-semibold uppercase tracking-[0.08em] md:grid">
-          <span className="px-6 py-4" />
-          <span className="flex items-center gap-2.5 px-6 py-4 text-rc-muted">
-            <Minus className="h-4 w-4 shrink-0 text-rc-faint" strokeWidth={1.75} />
-            {COMPARISON.columns.before}
-          </span>
-          <span className="flex items-center gap-2.5 bg-rc-teal-soft/50 px-6 py-4 text-rc-teal-deep">
-            <Check className="h-4 w-4 shrink-0 text-rc-teal" strokeWidth={1.75} />
-            {COMPARISON.columns.after}
-          </span>
+    <section id="outcomes" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
+      <Container className="grid gap-x-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <SectionHeading title={COMPARISON.title} body={COMPARISON.body} />
+
+          <Card className="mt-10 overflow-hidden lg:mt-12">
+            <table className="hidden w-full border-collapse text-left md:table">
+              <caption className="sr-only">{CAPTION}</caption>
+              <colgroup>
+                <col className="w-[28%]" />
+                <col className="w-[36%]" />
+                <col className="w-[36%]" />
+              </colgroup>
+              <thead>
+                <tr className="border-b border-rc-line">
+                  <th scope="col" className="px-6 py-4">
+                    <span className="sr-only">{TOPIC_HEAD}</span>
+                  </th>
+                  <th scope="col" className={cn(label, "px-6 py-4 text-rc-muted")}>
+                    {COMPARISON.columns.before}
+                  </th>
+                  <th scope="col" className={cn(label, "bg-rc-blue-soft/50 px-6 py-4 text-rc-blue-ink")}>
+                    {COMPARISON.columns.after}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON.rows.map((row) => (
+                  <tr key={row.topic} data-reveal className="border-b border-rc-line last:border-b-0">
+                    <th scope="row" className="px-6 py-5 align-top text-[15px] font-semibold leading-snug text-rc-ink">
+                      {row.topic}
+                    </th>
+                    <td className="px-6 py-5 align-top text-[15px] leading-snug text-rc-muted">{row.before}</td>
+                    <td className="bg-rc-blue-soft/50 px-6 py-5 align-top text-[15px] leading-snug text-rc-ink">
+                      <span className="flex items-start gap-2.5">
+                        <Check
+                          aria-hidden="true"
+                          strokeWidth={1.75}
+                          className="mt-[1px] size-[18px] shrink-0 text-rc-blue-deep"
+                        />
+                        <span>{row.after}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <ul className="md:hidden">
+              {COMPARISON.rows.map((row) => (
+                <li key={row.topic} data-reveal className="border-b border-rc-line p-5 last:border-b-0">
+                  <p className="text-[16px] font-semibold text-rc-ink">{row.topic}</p>
+                  <p className="mt-3 text-[15px] leading-snug text-rc-muted">
+                    <span className={cn(label, "mb-0.5 block text-[11.5px]")}>{COMPARISON.columns.before}</span>
+                    {row.before}
+                  </p>
+                  <p className="mt-3 rounded-rc-control bg-rc-blue-soft/50 px-3 py-2.5 text-[15px] leading-snug text-rc-ink">
+                    <span className={cn(label, "mb-0.5 block text-[11.5px] text-rc-blue-ink")}>
+                      {COMPARISON.columns.after}
+                    </span>
+                    <span className="flex items-start gap-2">
+                      <Check
+                        aria-hidden="true"
+                        strokeWidth={1.75}
+                        className="mt-[1px] size-[18px] shrink-0 text-rc-blue-deep"
+                      />
+                      <span>{row.after}</span>
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
-
-        {COMPARISON.rows.map((row, i) => (
-          <div
-            key={row.topic}
-            className={`grid gap-2 px-6 py-5 md:grid-cols-[1fr_1.15fr_1.15fr] md:items-stretch md:gap-0 md:px-0 md:py-0 ${
-              i < COMPARISON.rows.length - 1 ? "border-b border-rc-line" : ""
-            }`}
-          >
-            <p className="text-[15px] font-semibold text-rc-ink md:flex md:items-center md:px-6 md:py-5">
-              {row.topic}
-            </p>
-
-            <div className="flex items-start gap-2.5 text-[15px] text-rc-muted md:items-center md:px-6 md:py-5">
-              <Minus className="mt-0.5 h-4 w-4 shrink-0 text-rc-faint md:mt-0" strokeWidth={1.75} />
-              <span>
-                <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-rc-faint md:hidden">
-                  {COMPARISON.columns.before}:
-                </span>
-                {row.before}
-              </span>
-            </div>
-
-            <div className="flex items-start gap-2.5 text-[15px] text-rc-ink md:items-center md:bg-rc-teal-soft/50 md:px-6 md:py-5">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-rc-teal md:mt-0" strokeWidth={1.75} />
-              <span>
-                <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-rc-teal-deep md:hidden">
-                  {COMPARISON.columns.after}:
-                </span>
-                {row.after}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }

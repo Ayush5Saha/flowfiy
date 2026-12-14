@@ -1,24 +1,45 @@
-import { CARD, Reveal, Section, SectionHeader } from "./ui";
-import { PROBLEM } from "./content";
+"use client";
 
+import { useRef } from "react";
+import { Container, SECTION_PAD, SectionHeading } from "./kit/layout";
+import { Card } from "./kit/surface";
+import { cn } from "./kit/cn";
+import { PROBLEM } from "./content";
+import { useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
+
+/** Open section: heading on the left, the six rows in one card on the right. The 3D piles work cards under the heading. */
 export function Problem() {
+  const ref = useRef<HTMLElement>(null);
+  useBeat("problem", ref);
+  useReveal(ref);
+
   return (
-    <Section id="problem" tone="tint">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-          <SectionHeader eyebrow={PROBLEM.eyebrow} title={PROBLEM.title} body={PROBLEM.body} />
+    <section id="problem" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-x-6">
+        <div className="lg:col-span-5">
+          <SectionHeading title={PROBLEM.title} body={PROBLEM.body} />
         </div>
-        <div className={`${CARD} divide-y divide-rc-line lg:col-span-7`}>
-          {PROBLEM.rows.map((row, i) => (
-            <Reveal key={row.title} delay={i * 0.04}>
-              <div className="grid gap-1.5 px-6 py-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-8 sm:px-7 sm:py-6">
-                <p className="text-[16px] font-semibold text-rc-ink">{row.title}</p>
-                <p className="text-[15px] leading-relaxed text-rc-body">{row.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </Section>
+
+        <Card className="lg:col-span-6 lg:col-start-7">
+          <ul className="divide-y divide-rc-line px-6 sm:px-8">
+            {PROBLEM.rows.map((row) => (
+              <li
+                key={row.title}
+                data-reveal
+                className="py-5 sm:py-6"
+              >
+                <div>
+                  <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-rc-ink">
+                    {row.title}
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.6] text-rc-body sm:text-[16px]">{row.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </Container>
+    </section>
   );
 }

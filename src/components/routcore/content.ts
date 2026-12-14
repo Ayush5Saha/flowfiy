@@ -17,6 +17,7 @@
 
 export const CONTACT = {
   email: "info@flowfiy.com",
+  callingHours: "Mon to Sat, 10 AM to 7 PM IST",
   whatsapp: "https://wa.me/919394659992",
   founders: [
     {
@@ -36,6 +37,16 @@ export const CONTACT = {
   ],
 } as const;
 
+/** Labels for the contact details wherever they appear (FAQ, Contact, footer). */
+export const SKIP_LINK = "Skip to content";
+
+export const CONTACT_LABELS = {
+  callingHours: "Calling hours",
+  whatsapp: "Message us on WhatsApp",
+  whatsappShort: "WhatsApp us",
+  email: "Email",
+} as const;
+
 export const NAV = [
   { label: "Services", href: "#services" },
   { label: "Systems", href: "#systems" },
@@ -52,70 +63,12 @@ export const HERO = {
   body: "Routcore designs and builds one AI system around how your business runs. It processes documents, updates your records, chases payments, answers routine questions and sends your reports, day and night, without adding headcount.",
   primaryCta: { label: "Book a consultation call", href: "#contact" },
   secondaryCta: { label: "See what we automate", href: "#services" },
-  stats: [
-    { value: "24/7", label: "Always running, with no leave or attrition" },
-    { value: "100%", label: "Custom built around your process" },
-    { value: "Zero", label: "Extra hires as your volume grows" },
+  /** Plain statements of facts stated elsewhere on the page (Comparison, Services). No figures. */
+  points: [
+    "Runs every day, including nights and holidays",
+    "Built around your own process",
+    "The same team handles the extra volume",
   ],
-} as const;
-
-/** Icon keys used by the example-day panel. Map them to lucide icons in the component. */
-export type DayIcon = "report" | "documents" | "onboarding" | "reminder";
-
-export const EXAMPLE_DAY = {
-  title: "Today",
-  caption: "An example day on a Routcore system",
-  status: "Running",
-  events: [
-    {
-      time: "7:00 AM",
-      icon: "report",
-      title: "Daily numbers sent",
-      detail: "Yesterday's sales, orders and stock, emailed to the owner",
-      channel: "Email",
-    },
-    {
-      time: "9:10 AM",
-      icon: "documents",
-      title: "42 supplier bills processed",
-      detail: "Read, checked and entered into your accounts, 2 flagged for review",
-      channel: "Accounts",
-    },
-    {
-      time: "10:30 AM",
-      icon: "onboarding",
-      title: "New joiner onboarded",
-      detail: "Documents collected and the first-week plan sent to Priya",
-      channel: "HR",
-    },
-    {
-      time: "12:05 PM",
-      icon: "reminder",
-      title: "Payment reminders sent",
-      detail: "Nine overdue invoices, second reminder, polite and on schedule",
-      channel: "WhatsApp",
-    },
-  ],
-  footer: ["Every action logged"],
-  /** An approval request: the system asks the owner, then acts on the answer. */
-  chat: {
-    name: "Anita",
-    initial: "A",
-    context: "Owner · approval request",
-    time: "3:40 PM",
-    messages: [
-      {
-        from: "us",
-        text: "Stock of 500 ml bottles will last about 3 more days. Shall I place the usual order with your regular supplier?",
-      },
-      { from: "them", text: "Yes, go ahead." },
-      {
-        from: "us",
-        text: "Done. The order is placed and the supplier has confirmed delivery for Thursday. I've updated the stock sheet.",
-      },
-    ],
-    outcome: "Approved and ordered in 4 minutes",
-  },
 } as const;
 
 // ── Trust strip ────────────────────────────────────────────────
@@ -322,7 +275,7 @@ export const SYSTEM_CATEGORIES = [
   "Admin & documents",
   "Finance & accounts",
   "Operations",
-  "Customer service",
+  "Customer support",
   "HR & people",
   "Reporting & management",
   "Sales & follow-up",
@@ -386,17 +339,17 @@ export const SYSTEMS: ReadonlyArray<{
   },
   {
     title: "Support agent",
-    category: "Customer service",
+    category: "Customer support",
     body: "Answers your common questions on WhatsApp, your website and email, day and night, and hands over to a person when it matters.",
   },
   {
     title: "Status and update agent",
-    category: "Customer service",
+    category: "Customer support",
     body: "Tells customers where their order, booking or request stands, before they have to ask.",
   },
   {
     title: "Feedback collection",
-    category: "Customer service",
+    category: "Customer support",
     body: "Feedback requested after every order or visit, with unhappy customers flagged to you straight away.",
   },
   {

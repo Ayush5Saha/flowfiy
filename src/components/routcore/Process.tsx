@@ -1,85 +1,280 @@
-import { Check } from "lucide-react";
-import { ButtonLink, Eyebrow, Heading, Lead, Reveal, Section, SectionHeader, SHADOW } from "./ui";
-import { CONSULTATION, PROCESS } from "./content";
+"use client";
 
-// Varying placeholder-text bar widths per plan section so the document mock
-// reads as real text rather than four identical grey bars.
-const LINE_WIDTHS: ReadonlyArray<readonly [string, string]> = [
-  ["92%", "68%"],
-  ["85%", "60%"],
-  ["95%", "72%"],
-  ["80%", "55%"],
-];
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { Container, SECTION_PAD, SectionHeading, TYPE } from "./kit/layout";
+import { Card } from "./kit/surface";
+import { Button } from "./kit/button";
+import { cn } from "./kit/cn";
+import { CONSULTATION, PROCESS } from "./content";
+import { setStep, useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
+import { scrollToY, useQuality } from "./motion/MotionProvider";
+
+const STEPS = PROCESS.steps;
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2";
+
+/** True while the viewport is at least 1024px wide (live, after mount). */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+/** The four steps as cards: the server render, the static tier, phones, tablets and reduced motion. */
+function StepList() {
+  return (
+    <ol className="mt-14 grid gap-4 md:grid-cols-2 md:gap-5">
+      {STEPS.map((step) => (
+        <li key={step.n} data-reveal>
+          <Card className="h-full p-6 sm:p-8">
+            <span className="grid h-10 min-w-10 place-items-center self-start rounded-full bg-rc-blue-soft px-2 text-[14px] font-semibold tabular-nums text-rc-blue-ink w-fit">
+              {step.n}
+            </span>
+            <h3 className={cn(TYPE.h3, "mt-5 text-[22px]")}>{step.title}</h3>
+            <p className={cn(TYPE.body, "mt-2")}>{step.body}</p>
+          </Card>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** One document row in the plan preview. */
+function PlanDocument() {
+  const plan = CONSULTATION.plan;
+  return (
+    <Card className="p-6 sm:p-8">
+      <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-rc-muted">{plan.label}</p>
+      <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.015em] text-rc-ink">{plan.preparedFor}</p>
+      <ol className="mt-6 border-t border-rc-line">
+        {plan.sections.map((section, i) => (
+          <li key={section} className="flex items-baseline gap-4 border-b border-rc-line py-4">
+            <span className="w-6 shrink-0 text-[13px] font-semibold tabular-nums text-rc-muted">{i + 1}</span>
+            <span className="text-[16px] font-medium leading-snug text-rc-ink">{section}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-[13px] leading-snug text-rc-muted">{plan.footnote}</p>
+    </Card>
+  );
+}
+
+function ConsultationCard({ className }: { className?: string }) {
+  return (
+    <div data-reveal className={className}>
+      <div className="rounded-rc-panel bg-rc-ink p-8 sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:p-14">
+        <div className="lg:col-span-6">
+          <h3 className="text-balance text-[36px] font-[620] leading-[1.06] tracking-[-0.035em] text-white lg:text-[44px]">
+            {CONSULTATION.title}
+          </h3>
+          <p className="mt-5 max-w-[520px] text-[16px] leading-[1.65] text-white/75 sm:text-[18px]">
+            {CONSULTATION.body}
+          </p>
+          <Button asChild className="mt-8">
+            <a href={CONSULTATION.cta.href}>
+              {CONSULTATION.cta.label}
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
+        <div className="mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0">
+          <PlanDocument />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function Process() {
+  const ref = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const quality = useQuality();
+  const reduced = useReducedMotion();
+  const wide = useWide();
+  const [active, setActive] = useState(0);
+
+  const track = quality !== "static" && wide && !reduced;
+
+  useBeat("process", ref);
+  useReveal(ref);
+
+  useEffect(() => {
+    setStep(0);
+  }, []);
+
+  // The one pinned moment: scroll through the sticky track picks the step and grows the rail's line.
+  useGSAP(
+    () => {
+      if (!track || !trackRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        let last = 0;
+        setActive(0);
+        setStep(0);
+        const start = "top 64px";
+        const end = "bottom bottom";
+        if (fillRef.current) {
+          gsap.fromTo(
+            fillRef.current,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              transformOrigin: "top",
+              scrollTrigger: { trigger: trackRef.current, start, end, scrub: true, invalidateOnRefresh: true },
+            },
+          );
+        }
+        ScrollTrigger.create({
+          trigger: trackRef.current,
+          start,
+          end,
+          onUpdate: (self) => {
+            const next = Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length));
+            if (next !== last) {
+              last = next;
+              setActive(next);
+              setStep(next);
+            }
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [track], scope: ref },
+  );
+
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    scrollToY(top + ((i + 0.5) / STEPS.length) * (el.offsetHeight - window.innerHeight));
+  };
+
+  const heading = <SectionHeading title={PROCESS.title} />;
+  const current = STEPS[active];
+
   return (
-    <Section id="process" tone="white">
-      <SectionHeader eyebrow={PROCESS.eyebrow} title={PROCESS.title} />
+    <section
+      id="process"
+      ref={ref}
+      data-rc-open
+      className={cn(track ? "relative scroll-mt-16" : SECTION_PAD)}
+    >
+      {track ? (
+        <>
+          <div ref={trackRef} className="relative" style={{ height: `calc(100svh + ${STEPS.length} * 65svh)` }}>
+            <div className="sticky top-16 h-[calc(100svh-4rem)]">
+              <Container className="grid h-full grid-cols-12 content-center gap-x-6">
+                <div className="col-span-5">
+                  {heading}
 
-      <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-        {PROCESS.steps.map((step, i) => (
-          <Reveal key={step.n} delay={i * 0.05} className="relative border-t border-rc-line pt-7">
-            <span
-              aria-hidden="true"
-              className="absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-full border-2 border-rc-teal bg-white"
-            />
-            <p className="text-[13px] font-semibold tabular-nums text-rc-teal-deep">{step.n}</p>
-            <p className="mt-3 text-[18px] font-semibold text-rc-ink">{step.title}</p>
-            <p className="mt-2 text-[15px] leading-relaxed text-rc-body">{step.body}</p>
-          </Reveal>
-        ))}
-      </div>
+                  <ol className="relative mt-8" aria-label={PROCESS.eyebrow}>
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-6 left-[19px] top-6 w-px bg-rc-line"
+                    >
+                      <span
+                        ref={fillRef}
+                        data-gsap
+                        className="absolute inset-0 origin-top bg-rc-blue-deep"
+                        style={{ transform: "scaleY(0)" }}
+                      />
+                    </span>
+                    {STEPS.map((step, i) => {
+                      const isActive = i === active;
+                      const done = i < active;
+                      return (
+                        <li key={step.n}>
+                          <button
+                            type="button"
+                            onClick={() => goTo(i)}
+                            aria-current={isActive ? "step" : undefined}
+                            className={cn(
+                              "relative flex min-h-11 w-full items-center gap-4 rounded-rc-control py-1 text-left",
+                              FOCUS,
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular-nums transition-colors duration-300 ease-rc-out",
+                                isActive && "bg-rc-blue-deep text-white",
+                                done && "bg-rc-ink text-white",
+                                !isActive && !done && "bg-white text-rc-muted ring-1 ring-inset ring-rc-line",
+                              )}
+                            >
+                              {step.n}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[16px] font-medium tracking-[-0.01em] transition-colors duration-300",
+                                isActive ? "text-rc-ink" : done ? "text-rc-body" : "text-rc-muted",
+                              )}
+                            >
+                              {step.title}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
 
-      <Reveal className="mt-20 overflow-hidden rounded-3xl bg-rc-ink">
-        <div className="grid gap-12 p-8 sm:p-12 lg:grid-cols-12 lg:items-center lg:gap-16 lg:p-14">
-          <div className="lg:col-span-6">
-            <Eyebrow onDark>{CONSULTATION.eyebrow}</Eyebrow>
-            <Heading as="h3" onDark className="mt-5 lg:text-[38px]">
-              {CONSULTATION.title}
-            </Heading>
-            <Lead onDark className="mt-5">
-              {CONSULTATION.body}
-            </Lead>
-            <ButtonLink href={CONSULTATION.cta.href} variant="onDark" arrow className="mt-8">
-              {CONSULTATION.cta.label}
-            </ButtonLink>
-          </div>
+                  <div aria-hidden="true" className="mt-8 min-h-[200px]">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={current.n}
+                        initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 0 }}
+                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      >
+                        <p className="text-[60px] font-[620] leading-none tracking-[-0.04em] text-rc-blue tabular-nums">
+                          {current.n}
+                        </p>
+                        <h3 className="mt-3 text-[28px] font-[620] leading-tight tracking-[-0.025em] text-rc-ink">
+                          {current.title}
+                        </h3>
+                        <p className={cn(TYPE.lead, "mt-3 max-w-[460px]")}>{current.body}</p>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative mx-auto w-full max-w-[420px]">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 translate-x-2 translate-y-2 rounded-xl bg-white/10"
-              />
-              <div className={`relative rounded-xl bg-white p-7 ${SHADOW}`}>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-rc-muted">
-                  {CONSULTATION.plan.label}
-                </p>
-                <p className="mt-1 text-[18px] font-semibold text-rc-ink">
-                  {CONSULTATION.plan.preparedFor}
-                </p>
-                <div className="mt-5 border-t border-rc-line" />
-                {CONSULTATION.plan.sections.map((section, i) => {
-                  const [w1, w2] = LINE_WIDTHS[i % LINE_WIDTHS.length];
-                  return (
-                    <div key={section} className="mt-5">
-                      <p className="text-[14px] font-semibold text-rc-ink">
-                        {i + 1}. {section}
-                      </p>
-                      <div className="mt-2.5 h-2 rounded-full bg-rc-line" style={{ width: w1 }} />
-                      <div className="mt-1.5 h-2 rounded-full bg-rc-line" style={{ width: w2 }} />
-                    </div>
-                  );
-                })}
-                <p className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-rc-teal-soft px-3 py-1 text-[12px] font-medium text-rc-teal-deep">
-                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  {CONSULTATION.plan.footnote}
-                </p>
-              </div>
+                  <ol className="sr-only">
+                    {STEPS.map((step) => (
+                      <li key={step.n}>
+                        <h3>{step.title}</h3>
+                        <p>{step.body}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </Container>
             </div>
           </div>
-        </div>
-      </Reveal>
-    </Section>
+          <Container className="pb-24 pt-16 md:pb-32">
+            <ConsultationCard />
+          </Container>
+        </>
+      ) : (
+        <Container>
+          {heading}
+          <StepList />
+          <ConsultationCard className="mt-16 md:mt-20" />
+        </Container>
+      )}
+    </section>
   );
 }
