@@ -22,7 +22,7 @@ function FlowStep({ label, text, highlight = false }: { label: string; text: str
     <div className={cn("rounded-rc-control border p-4", highlight ? "border-transparent bg-rc-blue-soft" : "border-rc-line bg-white")}>
       <p
         className={cn(
-          "text-[12px] font-semibold uppercase tracking-[0.1em]",
+          "text-[13px] font-medium",
           highlight ? "text-rc-blue-deep" : "text-rc-muted",
         )}
       >

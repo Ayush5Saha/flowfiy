@@ -9,12 +9,12 @@ import { cn } from "./cn";
  * blue `rc-blue` is never a button fill. Use `asChild` to render a link.
  */
 export const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium tracking-[-0.01em] transition-[background-color,box-shadow,color,transform] duration-200 ease-[cubic-bezier(.16,1,.3,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-[background-color,box-shadow,color,transform] duration-200 ease-[cubic-bezier(.16,1,.3,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-rc-blue-deep text-white shadow-[0_8px_24px_-10px_rgba(14,111,208,0.6)] hover:bg-rc-blue-ink",
+          "bg-rc-blue-deep text-white shadow-[0_1px_2px_rgba(11,31,59,0.12)] hover:bg-rc-blue-ink",
         secondary:
           "bg-white/75 text-rc-ink shadow-[inset_0_0_0_1px_rgba(11,31,59,0.16)] backdrop-blur-sm hover:bg-white hover:shadow-[inset_0_0_0_1px_rgba(11,31,59,0.28)]",
         ink: "bg-rc-ink text-white hover:bg-rc-ink-2",

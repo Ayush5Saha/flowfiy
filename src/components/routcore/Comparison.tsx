@@ -13,7 +13,7 @@ import { useReveal } from "./motion/reveal";
 const CAPTION = "Before and after Routcore, by task";
 const TOPIC_HEAD = "Task";
 
-const label = "text-[12.5px] font-semibold uppercase tracking-[0.1em]";
+const label = "text-[13px] font-medium";
 
 export function Comparison() {
   const ref = useRef<HTMLElement>(null);
@@ -75,11 +75,11 @@ export function Comparison() {
                 <li key={row.topic} data-reveal className="border-b border-rc-line p-5 last:border-b-0">
                   <p className="text-[16px] font-semibold text-rc-ink">{row.topic}</p>
                   <p className="mt-3 text-[15px] leading-snug text-rc-muted">
-                    <span className={cn(label, "mb-0.5 block text-[11.5px]")}>{COMPARISON.columns.before}</span>
+                    <span className={cn(label, "mb-0.5 block text-[12px]")}>{COMPARISON.columns.before}</span>
                     {row.before}
                   </p>
                   <p className="mt-3 rounded-rc-control bg-rc-blue-soft/50 px-3 py-2.5 text-[15px] leading-snug text-rc-ink">
-                    <span className={cn(label, "mb-0.5 block text-[11.5px] text-rc-blue-ink")}>
+                    <span className={cn(label, "mb-0.5 block text-[12px] text-rc-blue-ink")}>
                       {COMPARISON.columns.after}
                     </span>
                     <span className="flex items-start gap-2">

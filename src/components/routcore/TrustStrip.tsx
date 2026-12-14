@@ -22,7 +22,7 @@ export function TrustStrip() {
           <p className="shrink-0 text-[14px] text-rc-muted sm:w-40">{TRUST.functionsLabel}</p>
           {/* Each item owns a leading dot; the list is pulled left inside a clipping wrapper, so a dot that lands at the start of a line is clipped and never shows. */}
           <div className="overflow-hidden">
-            <ul className="-ml-6 flex flex-wrap text-[14.5px] font-medium text-rc-ink-2">
+            <ul className="-ml-6 flex flex-wrap text-[14px] font-medium text-rc-ink-2">
               {TRUST.functions.map((fn) => (
                 <li
                   key={fn}

@@ -56,7 +56,7 @@ function PlanDocument() {
   const plan = CONSULTATION.plan;
   return (
     <Card className="p-6 sm:p-8">
-      <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-rc-muted">{plan.label}</p>
+      <p className="text-[13px] font-medium text-rc-muted">{plan.label}</p>
       <p className="mt-1.5 text-[20px] font-semibold tracking-[-0.015em] text-rc-ink">{plan.preparedFor}</p>
       <ol className="mt-6 border-t border-rc-line">
         {plan.sections.map((section, i) => (

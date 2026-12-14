@@ -58,9 +58,9 @@ export const NAV = [
 
 export const HERO = {
   badge: "Custom AI systems and workflows",
-  titleLead: "Automate the work your team repeats",
-  titleAccent: "every day.",
-  body: "Routcore designs and builds one AI system around how your business runs. It processes documents, updates your records, chases payments, answers routine questions and sends your reports, day and night, without adding headcount.",
+  titleLead: "We build AI systems for the work your team repeats",
+  titleAccent: "every day",
+  body: "Routcore designs and builds one AI system around how your business runs. It processes documents, updates your records, chases payments, answers routine questions and sends your reports, day and night, without hiring more people.",
   primaryCta: { label: "Book a consultation call", href: "#contact" },
   secondaryCta: { label: "See what we automate", href: "#services" },
   /** Plain statements of facts stated elsewhere on the page (Comparison, Services). No figures. */
@@ -84,7 +84,7 @@ export const TRUST = {
 
 export const PROBLEM = {
   eyebrow: "The problem",
-  title: "Most businesses don't have a people problem. They have a repeat-work problem.",
+  title: "Where your team's week goes",
   body: "The same tasks take up the same hours, week after week. This is where it usually shows.",
   rows: [
     {
@@ -120,7 +120,7 @@ export const FLOW_LABELS = { when: "When", does: "Routcore", result: "Result" } 
 
 export const SERVICES = {
   eyebrow: "What we automate",
-  title: "One system, working across every part of your business.",
+  title: "What we automate",
   body: "Admin, finance, operations, HR, support, reporting and sales. We build around whichever apply to you, and leave the rest alone.",
   cta: "Discuss this area",
   areas: [
@@ -256,7 +256,7 @@ export const SERVICES = {
       examples: [
         "Tell us the task",
         "We map how it's done today",
-        "We tell you honestly if it's worth automating",
+        "We tell you if it's worth automating",
         "Built, tested and handed over",
       ],
     },
@@ -267,7 +267,7 @@ export const SERVICES = {
 
 export const SYSTEMS_HEADER = {
   eyebrow: "Example systems",
-  title: "Examples of what we build.",
+  title: "Examples of what we build",
   body: "A sample from across the business. Yours is scoped to your own process and tools.",
 } as const;
 
@@ -403,8 +403,8 @@ export const SYSTEMS: ReadonlyArray<{
 
 export const COMPARISON = {
   eyebrow: "What changes",
-  title: "Twice the work doesn't have to mean twice the team.",
-  body: "What a Routcore system changes in your day-to-day.",
+  title: "What changes day to day",
+  body: "Your work today, next to the same work on a Routcore system.",
   columns: { before: "Today", after: "With Routcore" },
   rows: [
     {
@@ -449,7 +449,7 @@ export const COMPARISON = {
 
 export const SCOPING = {
   eyebrow: "Honest scoping",
-  title: "Not everything should be automated.",
+  title: "Not everything should be automated",
   body: "Before anything is built, every task goes through one test. If it fails, it stays with your team, and we'll tell you so.",
   automate: {
     title: "Automate it",
@@ -469,25 +469,25 @@ export const SCOPING = {
 
 export const PROCESS = {
   eyebrow: "How we work",
-  title: "From first call to a live system, in four steps.",
+  title: "Four steps from first call to a live system",
   steps: [
     {
-      n: "01",
+      n: "1",
       title: "Consultation call",
       body: "We map how your business runs and where your team's time goes.",
     },
     {
-      n: "02",
+      n: "2",
       title: "Scope",
       body: "We agree exactly what gets automated, and what stays with your team.",
     },
     {
-      n: "03",
+      n: "3",
       title: "Your sign-off",
       body: "Nothing is built until you approve the plan in writing.",
     },
     {
-      n: "04",
+      n: "4",
       title: "Build and hand-over",
       body: "Built, tested with you on real cases, deployed, and handed over with training.",
     },
@@ -496,7 +496,7 @@ export const PROCESS = {
 
 export const CONSULTATION = {
   eyebrow: "The consultation call",
-  title: "You leave with a written plan, whether you build with us or not.",
+  title: "You leave with a written plan, whether you build with us or not",
   body: "We look at how the work gets done today, measure the hours it takes, and show you where automation will make the biggest difference.",
   cta: { label: "Book your consultation call", href: "#contact" },
   plan: {
@@ -516,7 +516,7 @@ export const CONSULTATION = {
 
 export const COMMITMENTS = {
   eyebrow: "Working together",
-  title: "What we need from you, and what we promise.",
+  title: "What we need from you, and what we promise",
   needs: {
     title: "What we need from you",
     items: [
@@ -535,17 +535,17 @@ export const COMMITMENTS = {
     ],
   },
   data: {
-    title: "Your data stays yours.",
+    title: "Your data stays yours",
     body: "It's used only to run the system we build for you, handled in line with India's Digital Personal Data Protection Act, 2023, and returned or deleted on written request. Systems run on your own accounts and tools, under your brand.",
   },
-  foundersTitle: "You work directly with the founders.",
+  foundersTitle: "You work directly with the founders",
 } as const;
 
 // ── FAQ ────────────────────────────────────────────────────────
 
 export const FAQ_HEADER = {
   eyebrow: "FAQ",
-  title: "Questions, answered.",
+  title: "Common questions",
   body: "Something else on your mind? Call or WhatsApp us.",
 } as const;
 
@@ -593,8 +593,8 @@ export const FAQS = [
 
 export const CONTACT_SECTION = {
   eyebrow: "Get started",
-  title: "Tell us what your team does over and over.",
-  body: "Share a little about your business. We'll set up a consultation call, map the work with you and tell you honestly what's worth automating.",
+  title: "Tell us what your team does over and over",
+  body: "Share a little about your business. We'll set up a consultation call, map the work with you and tell you what's worth automating, and what isn't.",
   stepsTitle: "What happens next",
   steps: [
     "We read your note and get in touch",
@@ -607,7 +607,7 @@ export const CONTACT_SECTION = {
   sending: "Sending",
   privacyNote: "We use your details only to reply to this enquiry.",
   success: {
-    title: "Thanks, we've got it.",
+    title: "Thanks, we've got it",
     body: "We'll be in touch shortly to set up your consultation call.",
   },
 } as const;

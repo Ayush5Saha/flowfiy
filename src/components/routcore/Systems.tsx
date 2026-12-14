@@ -17,7 +17,7 @@ const MOBILE_PREVIEW = 6;
 const ALL_LABEL = "All";
 
 const chip =
-  "inline-flex min-h-11 shrink-0 snap-start items-center justify-center whitespace-nowrap rounded-full border px-5 lg:px-4 text-[14px] font-medium tracking-[-0.005em] transition-colors duration-200 ease-rc-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2";
+  "inline-flex min-h-11 shrink-0 snap-start items-center justify-center whitespace-nowrap rounded-full border px-5 lg:px-4 text-[14px] font-medium transition-colors duration-200 ease-rc-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2";
 
 export function Systems() {
   const ref = useRef<HTMLElement>(null);
@@ -87,10 +87,10 @@ export function Systems() {
                   className={cn("flex", collapsed && i >= MOBILE_PREVIEW && "max-md:hidden")}
                 >
                   <Card interactive className="flex w-full flex-col items-start p-6">
-                    <span className="rounded-full bg-rc-blue-soft px-3 py-1 text-[12px] font-medium leading-none text-rc-blue-ink">
+                    <span className="text-[13px] leading-none text-rc-muted">
                       {system.category}
                     </span>
-                    <h3 className="mt-4 text-[18px] font-semibold leading-snug tracking-[-0.015em] text-rc-ink">
+                    <h3 className="mt-3 text-[18px] font-semibold leading-snug tracking-[-0.015em] text-rc-ink">
                       {system.title}
                     </h3>
                     <p className="mt-2 text-[15px] leading-[1.6] text-rc-body">{system.body}</p>

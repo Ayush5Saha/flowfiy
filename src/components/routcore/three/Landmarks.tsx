@@ -108,7 +108,7 @@ export function Fork({ route, cameraS }: { route: RouteData; cameraS: { current:
 
 /**
  * Process: four rings on the route, one per step. Steps already passed are
- * blue; the step on screen also glows and breathes.
+ * blue; the step on screen also gets a soft, steady halo.
  */
 export function Stops({ route, cameraS }: { route: RouteData; cameraS: { current: number } }) {
   const group = useRef<THREE.Group>(null);
@@ -133,7 +133,7 @@ export function Stops({ route, cameraS }: { route: RouteData; cameraS: { current
     [route],
   );
 
-  useFrame(({ clock }, dt) => {
+  useFrame((_, dt) => {
     const near = Math.abs(cameraS.current - route.stops[1].s) < NEAR + 20;
     if (group.current) group.current.visible = near;
     if (!near) return;
@@ -160,8 +160,8 @@ export function Stops({ route, cameraS }: { route: RouteData; cameraS: { current
       stop.h = damp(stop.h, i === step ? 1 : 0, dt);
       stop.ring.color.lerpColors(PALE, BLUE, stop.k);
       stop.node.color.lerpColors(PALE, BLUE, stop.k);
-      stop.halo.opacity = stop.h * (0.16 + 0.06 * Math.sin(clock.elapsedTime * 2.4));
-      if (stop.mesh) stop.mesh.scale.setScalar(1 + stop.h * 0.12 * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.4)));
+      stop.halo.opacity = stop.h * 0.18;
+      if (stop.mesh) stop.mesh.scale.setScalar(1 + stop.h * 0.06);
     });
   });
 
@@ -195,45 +195,9 @@ export function Stops({ route, cameraS }: { route: RouteData; cameraS: { current
   );
 }
 
-let glowTexture: THREE.CanvasTexture | null = null;
-/** A soft radial falloff, drawn once: the light the end node throws around the form card. */
-function glowMap() {
-  if (glowTexture) return glowTexture;
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  for (let i = 0; i <= 10; i++) {
-    const r = i / 10;
-    grad.addColorStop(r, `rgba(255,255,255,${(Math.pow(1 - r, 1.3)).toFixed(3)})`);
-  }
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
-  glowTexture = new THREE.CanvasTexture(c);
-  return glowTexture;
-}
-
-/**
- * Contact: the route ends in a glowing node right behind the form card. A
- * large soft glow, shaped like the card, bleeds out around its edges and
- * tints the frosted card from behind. It comes up as the camera arrives.
- */
+/** Contact: the route ends in a still node right behind the form card, shown as the camera arrives. */
 export function EndNode({ route, cameraS }: { route: RouteData; cameraS: { current: number } }) {
   const group = useRef<THREE.Group>(null);
-  const halo = useRef<THREE.Mesh>(null);
-  const glow = useMemo(
-    () =>
-      new THREE.SpriteMaterial({
-        map: glowMap(),
-        color: "#45B0FF",
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        fog: false,
-        toneMapped: false,
-      }),
-    [],
-  );
   const mats = useMemo(
     () => ({
       node: new THREE.MeshBasicMaterial({ color: "#1592F5", toneMapped: false }),
@@ -248,15 +212,12 @@ export function EndNode({ route, cameraS }: { route: RouteData; cameraS: { curre
     [],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const grow = reach(cameraS.current, route.marks.end.s);
     if (group.current) {
       group.current.visible = grow > 0.001;
       group.current.scale.setScalar(Math.max(0.001, grow));
     }
-    if (halo.current) halo.current.scale.setScalar(1 + 0.12 * Math.sin(clock.elapsedTime * 1.8));
-    const s = route.marks.end.s;
-    glow.opacity = 0.95 * THREE.MathUtils.smoothstep(cameraS.current, s - 8, s - 1) * (1 + 0.05 * Math.sin(clock.elapsedTime * 1.2));
   });
 
   return (
@@ -264,10 +225,9 @@ export function EndNode({ route, cameraS }: { route: RouteData; cameraS: { curre
       <mesh material={mats.node}>
         <sphereGeometry args={[0.2, 24, 16]} />
       </mesh>
-      <mesh ref={halo} material={mats.halo}>
+      <mesh material={mats.halo}>
         <sphereGeometry args={[0.55, 24, 16]} />
       </mesh>
-      <sprite material={glow} scale={[5.6, 6.8, 1]} renderOrder={-1} />
     </group>
   );
 }

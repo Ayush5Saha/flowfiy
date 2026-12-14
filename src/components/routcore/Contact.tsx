@@ -29,8 +29,7 @@ const LINK =
 
 /**
  * The end of the route. An open section: the route arrives from behind the
- * form and ends in a glowing node right behind it, so the frosted form card
- * picks up a faint blue light at its edges. Form logic is unchanged from the
+ * form and ends in a node right behind it. Form logic is unchanged from the
  * previous Contact.tsx (PLAN.md section 7.4): only the markup and classes are new.
  */
 export function Contact() {
@@ -292,7 +291,7 @@ export function Contact() {
 
           <div className="lg:col-span-5 lg:row-start-2">
             <div data-reveal>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-rc-muted">
+              <p className="text-[13px] font-medium text-rc-muted">
                 {CONTACT_SECTION.stepsTitle}
               </p>
               <ol className="mt-5 space-y-4">
