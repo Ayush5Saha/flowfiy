@@ -43,20 +43,22 @@ const config: Config = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        // Routcore's own palette, taken from its capabilities PDF. A light,
-        // navy-and-teal identity, separate from Flowfiy's dark product UI.
+        // Routcore's own palette: the logo's navy and bright blue on a light
+        // ground, separate from Flowfiy's dark product UI.
         rc: {
-          ink: "#0C1C2C",
+          ink: "#0B1F3B",
           "ink-2": "#17293A",
-          body: "#5D6E7D",
+          body: "#56677A",
           muted: "#647482",
           faint: "#93A3B0",
           line: "#E2E9EE",
-          bg: "#F4F8F9",
-          teal: "#0E9E93",
-          "teal-deep": "#0B7F77",
-          "teal-soft": "#E6F7F5",
-          aqua: "#22E7D0",
+          bg: "#F5F8FA",
+          // White text only ever sits on blue-deep or darker; `blue` itself is
+          // for large type and 3D.
+          blue: "#1592F5",
+          "blue-deep": "#0E6FD0",
+          "blue-ink": "#0B5CB0",
+          "blue-soft": "#E8F3FE",
         },
         chart: {
           "1": "hsl(var(--chart-1))",
@@ -80,6 +82,18 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // Routcore shape scale: controls, cards, large panels.
+        "rc-control": "12px",
+        "rc-card": "20px",
+        "rc-panel": "28px",
+      },
+      boxShadow: {
+        "rc-card": "0 1px 2px rgba(11,31,59,0.06), 0 12px 32px -16px rgba(11,31,59,0.18)",
+        "rc-card-hover": "0 2px 4px rgba(11,31,59,0.06), 0 20px 40px -18px rgba(11,31,59,0.26)",
+        "rc-panel": "0 1px 2px rgba(11,31,59,0.05), 0 30px 60px -30px rgba(11,31,59,0.22)",
+      },
+      transitionTimingFunction: {
+        "rc-out": "cubic-bezier(0.16,1,0.3,1)",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
@@ -106,6 +120,16 @@ const config: Config = {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
+        // Routcore hero entrance: copy rises in; the H1 only settles (no
+        // opacity), so it still counts as painted for LCP.
+        "rc-rise": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "rc-settle": {
+          from: { transform: "translateY(10px)" },
+          to: { transform: "translateY(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -113,6 +137,8 @@ const config: Config = {
         "fade-in": "fade-in 0.3s ease-out",
         "slide-in": "slide-in 0.3s ease-out",
         shimmer: "shimmer 2s linear infinite",
+        "rc-rise": "rc-rise 0.7s cubic-bezier(0.16,1,0.3,1) both",
+        "rc-settle": "rc-settle 0.8s cubic-bezier(0.16,1,0.3,1) both",
       },
     },
   },

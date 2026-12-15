@@ -1,235 +1,174 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowDown, Plus, Minus } from "lucide-react";
-import { CARD, CheckItem, Section, SectionHeader } from "./ui";
-import { EASE } from "@/components/landing/v2/motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, ArrowRight, Check } from "lucide-react";
+import { Container, SECTION_PAD, SectionHeading } from "./kit/layout";
+import { Panel } from "./kit/surface";
+import { Button } from "./kit/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "./kit/tabs";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./kit/accordion";
+import { cn } from "./kit/cn";
 import { FLOW_LABELS, SERVICES } from "./content";
+import { setLane, useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
 
 type Area = (typeof SERVICES.areas)[number];
 
-function FlowStep({ area }: { area: Area }) {
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+function FlowStep({ label, text, highlight = false }: { label: string; text: string; highlight?: boolean }) {
   return (
-    <div className="mt-8 grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
-      <div className="rounded-xl border border-rc-line bg-rc-bg/70 p-4">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-rc-muted">
-          {FLOW_LABELS.when}
-        </p>
-        <p className="mt-2 text-[14px] leading-snug text-rc-ink">{area.flow.when}</p>
-      </div>
-      <div className="flex items-center justify-center py-1 md:py-0">
-        <ArrowRight className="hidden h-4 w-4 text-rc-faint md:block" strokeWidth={1.75} />
-        <ArrowDown className="h-4 w-4 text-rc-faint md:hidden" strokeWidth={1.75} />
-      </div>
-      <div className="rounded-xl border border-rc-teal/30 bg-rc-teal-soft p-4">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-rc-teal-deep">
-          {FLOW_LABELS.does}
-        </p>
-        <p className="mt-2 text-[14px] leading-snug text-rc-ink">{area.flow.does}</p>
-      </div>
-      <div className="flex items-center justify-center py-1 md:py-0">
-        <ArrowRight className="hidden h-4 w-4 text-rc-faint md:block" strokeWidth={1.75} />
-        <ArrowDown className="h-4 w-4 text-rc-faint md:hidden" strokeWidth={1.75} />
-      </div>
-      <div className="rounded-xl border border-rc-line bg-rc-bg/70 p-4">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-rc-muted">
-          {FLOW_LABELS.result}
-        </p>
-        <p className="mt-2 text-[14px] leading-snug text-rc-ink">{area.flow.result}</p>
-      </div>
+    <div className={cn("rounded-rc-control border p-4", highlight ? "border-transparent bg-rc-blue-soft" : "border-rc-line bg-white")}>
+      <p
+        className={cn(
+          "text-[13px] font-medium",
+          highlight ? "text-rc-blue-deep" : "text-rc-muted",
+        )}
+      >
+        {label}
+      </p>
+      <p className="mt-2 text-[15px] leading-snug text-rc-ink">{text}</p>
     </div>
   );
 }
 
-function AreaBody({ area, showTitle = true }: { area: Area; showTitle?: boolean }) {
+function FlowJoin() {
+  return (
+    <div className="flex items-center justify-center text-rc-muted" aria-hidden="true">
+      <ArrowRight className="hidden size-[18px] md:block" strokeWidth={1.75} />
+      <ArrowDown className="size-[18px] md:hidden" strokeWidth={1.75} />
+    </div>
+  );
+}
+
+/** The summary, the when / Routcore / result flow, the examples and the CTA for one area. */
+function AreaDetail({ area }: { area: Area }) {
   return (
     <>
-      {showTitle && (
-        <h3 className="text-[24px] font-semibold tracking-[-0.02em] text-rc-ink">{area.title}</h3>
-      )}
-      <p className={showTitle ? "mt-2 text-[16px] text-rc-body" : "text-[16px] text-rc-body"}>
-        {area.summary}
-      </p>
-      <FlowStep area={area} />
-      <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-rc-muted">
-        Example systems
-      </p>
-      <ul className="mt-4 grid gap-3 text-[15px] sm:grid-cols-2">
+      <p className="text-pretty text-[16px] leading-[1.65] text-rc-body sm:text-[18px]">{area.summary}</p>
+
+      <div className="mt-8 grid gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-3">
+        <FlowStep label={FLOW_LABELS.when} text={area.flow.when} />
+        <FlowJoin />
+        <FlowStep label={FLOW_LABELS.does} text={area.flow.does} highlight />
+        <FlowJoin />
+        <FlowStep label={FLOW_LABELS.result} text={area.flow.result} />
+      </div>
+
+      <ul className="mt-8 grid gap-x-8 gap-y-3 text-[15px] text-rc-body md:grid-cols-2">
         {area.examples.map((example) => (
-          <CheckItem key={example}>{example}</CheckItem>
+          <li key={example} className="flex items-start gap-3">
+            <Check aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-rc-blue-deep" />
+            <span>{example}</span>
+          </li>
         ))}
       </ul>
-      <div className="mt-8 border-t border-rc-line pt-6">
-        <a
-          href="#contact"
-          className="inline-flex items-center gap-2 text-[15px] font-medium text-rc-teal-deep transition-colors hover:text-rc-ink"
-        >
-          {SERVICES.cta}
-          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-        </a>
+
+      <div className="mt-8">
+        <Button asChild variant="secondary" size="sm">
+          <a href="#contact">
+            {SERVICES.cta}
+            <ArrowRight aria-hidden="true" strokeWidth={1.75} />
+          </a>
+        </Button>
       </div>
     </>
   );
 }
 
-function DesktopTabs() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const baseId = useId();
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const active = SERVICES.areas[activeIndex];
-
-  function move(next: number) {
-    const clamped = (next + SERVICES.areas.length) % SERVICES.areas.length;
-    setActiveIndex(clamped);
-    tabRefs.current[clamped]?.focus();
-  }
-
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      move(activeIndex + 1);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      move(activeIndex - 1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      move(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      move(SERVICES.areas.length - 1);
-    }
-  }
-
-  return (
-    <div className="mt-14 hidden gap-8 lg:grid lg:grid-cols-12">
-      <div
-        role="tablist"
-        aria-orientation="vertical"
-        className="space-y-1 lg:col-span-4"
-        onKeyDown={onKeyDown}
-      >
-        {SERVICES.areas.map((area, i) => {
-          const isActive = i === activeIndex;
-          return (
-            <button
-              key={area.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${area.id}`}
-              aria-selected={isActive}
-              aria-controls={`${baseId}-panel-${area.id}`}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setActiveIndex(i)}
-              className={`relative flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors ${
-                isActive ? "bg-rc-bg" : "hover:bg-rc-bg/60"
-              }`}
-            >
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-3 left-0 top-3 w-0.5 rounded-full bg-rc-teal"
-                />
-              )}
-              <span
-                className={`text-[13px] tabular-nums ${isActive ? "text-rc-teal-deep" : "text-rc-faint"}`}
-              >
-                {area.n}
-              </span>
-              <span className={`text-[16px] font-medium ${isActive ? "text-rc-ink" : "text-rc-body"}`}>
-                {area.title}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="lg:col-span-8">
-        <div
-          role="tabpanel"
-          id={`${baseId}-panel-${active.id}`}
-          aria-labelledby={`${baseId}-tab-${active.id}`}
-          className={`${CARD} overflow-hidden p-7 sm:p-9`}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <AreaBody area={active} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MobileAccordion() {
-  const [openId, setOpenId] = useState<string>(SERVICES.areas[0].id);
-  const baseId = useId();
-
-  return (
-    <div className="mt-10 lg:hidden">
-      {SERVICES.areas.map((area) => {
-        const isOpen = openId === area.id;
-        return (
-          <div key={area.id} className="border-b border-rc-line">
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={`${baseId}-acc-${area.id}`}
-              onClick={() => setOpenId(isOpen ? "" : area.id)}
-              className="flex w-full items-center gap-4 py-5 text-left"
-            >
-              <span className="text-[13px] tabular-nums text-rc-faint">{area.n}</span>
-              <span className="flex-1 text-[16px] font-medium text-rc-ink">{area.title}</span>
-              {isOpen ? (
-                <Minus className="h-4 w-4 shrink-0 text-rc-muted" strokeWidth={1.75} />
-              ) : (
-                <Plus className="h-4 w-4 shrink-0 text-rc-muted" strokeWidth={1.75} />
-              )}
-            </button>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={`${baseId}-acc-${area.id}`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: EASE }}
-                  className="overflow-hidden"
-                >
-                  <div className="pb-6">
-                    <AreaBody area={area} showTitle={false} />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export function Services() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState<number | null>(0);
+  useBeat("services", ref);
+  useReveal(ref);
+
+  // The 3D route lights the lane of whichever area is open.
+  useEffect(() => {
+    setLane(active);
+  }, [active]);
+  useEffect(() => () => setLane(null), []);
+
+  const areas = SERVICES.areas;
+  const shown = areas[active ?? 0];
+
   return (
-    <Section id="services" tone="white">
-      <SectionHeader
-        layout="split"
-        eyebrow={SERVICES.eyebrow}
-        title={SERVICES.title}
-        body={SERVICES.body}
-      />
-      <DesktopTabs />
-      <MobileAccordion />
-    </Section>
+    <section id="services" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
+      <Container>
+        <div className="grid lg:grid-cols-12 lg:gap-x-6">
+          <div className="lg:col-span-7">
+            <SectionHeading title={SERVICES.title} body={SERVICES.body} />
+          </div>
+        </div>
+
+        {/* lg and up: vertical tabs */}
+        <div data-reveal className="mt-14 hidden lg:mt-[56px] lg:block">
+          <Tabs
+            orientation="vertical"
+            value={areas[active ?? 0].id}
+            onValueChange={(id) => setActive(areas.findIndex((a) => a.id === id))}
+            className="grid grid-cols-12 items-start gap-6"
+          >
+            <Panel className="col-span-4 p-2">
+              <TabsList aria-label={SERVICES.eyebrow} className="flex w-full flex-col flex-nowrap items-stretch gap-1">
+                {areas.map((area) => (
+                  <TabsTrigger
+                    key={area.id}
+                    value={area.id}
+                    className="relative h-auto min-h-14 w-full justify-start gap-4 whitespace-normal rounded-rc-control px-4 py-3 text-left text-[16px] text-rc-body hover:bg-white/60 hover:text-rc-ink data-[state=active]:bg-white data-[state=active]:text-rc-ink data-[state=active]:shadow-rc-card"
+                  >
+                    <span>{area.title}</span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Panel>
+
+            <Panel className="col-span-8 p-8 lg:p-10">
+              <TabsContent value={areas[active ?? 0].id} className="rounded-rc-control">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={shown.id}
+                    initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE } }}
+                    exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE } }}
+                  >
+                    <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-rc-ink">
+                      {shown.title}
+                    </h3>
+                    <div className="mt-3">
+                      <AreaDetail area={shown} />
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </TabsContent>
+            </Panel>
+          </Tabs>
+        </div>
+
+        {/* below lg: accordion */}
+        <div data-reveal className="mt-12 lg:hidden">
+          <Panel className="px-5 sm:px-8">
+            <Accordion
+              type="single"
+              collapsible
+              value={active === null ? "" : areas[active].id}
+              onValueChange={(id) => setActive(id ? areas.findIndex((a) => a.id === id) : null)}
+            >
+              {areas.map((area) => (
+                <AccordionItem key={area.id} value={area.id} className="last:border-b-0">
+                  <AccordionTrigger className="gap-4 text-[17px] font-semibold">
+                    <span>{area.title}</span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pr-0 pt-1">
+                    <AreaDetail area={area} />
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Panel>
+        </div>
+      </Container>
+    </section>
   );
 }

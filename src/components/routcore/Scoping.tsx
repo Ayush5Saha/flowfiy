@@ -1,59 +1,63 @@
-import type { ReactNode } from "react";
-import { Check, Minus, Users } from "lucide-react";
-import { CARD, CheckItem, Reveal, Section, SectionHeader } from "./ui";
-import { SCOPING } from "./content";
+"use client";
 
-function DashItem({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span
-        aria-hidden="true"
-        className="mt-[3px] grid h-5 w-5 shrink-0 place-items-center rounded-full border border-rc-line bg-rc-bg"
-      >
-        <Minus className="h-3 w-3 text-rc-faint" strokeWidth={2.5} />
-      </span>
-      <span className="text-rc-body">{children}</span>
-    </li>
-  );
-}
+import { useRef } from "react";
+import { Check, UserRound, UsersRound, Workflow } from "lucide-react";
+import { Container, SECTION_PAD, SectionHeading, TYPE } from "./kit/layout";
+import { Card } from "./kit/surface";
+import { cn } from "./kit/cn";
+import { SCOPING } from "./content";
+import { useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
+
+const icon = { strokeWidth: 1.75, "aria-hidden": true } as const;
 
 export function Scoping() {
-  return (
-    <Section id="scoping" tone="tint">
-      <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-5">
-          <SectionHeader eyebrow={SCOPING.eyebrow} title={SCOPING.title} body={SCOPING.body} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-          <Reveal className={`${CARD} p-7`}>
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rc-teal-soft">
-                <Check className="h-4 w-4 text-rc-teal-deep" strokeWidth={2} />
-              </span>
-              <p className="text-[18px] font-semibold text-rc-ink">{SCOPING.automate.title}</p>
-            </div>
-            <ul className="mt-6 space-y-3.5 text-[15px]">
-              {SCOPING.automate.points.map((point) => (
-                <CheckItem key={point}>{point}</CheckItem>
-              ))}
-            </ul>
-          </Reveal>
+  const ref = useRef<HTMLElement>(null);
 
-          <Reveal delay={0.06} className={`${CARD} p-7`}>
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-rc-line bg-rc-bg">
-                <Users className="h-4 w-4 text-rc-muted" strokeWidth={1.75} />
-              </span>
-              <p className="text-[18px] font-semibold text-rc-ink">{SCOPING.keep.title}</p>
-            </div>
-            <ul className="mt-6 space-y-3.5 text-[15px]">
-              {SCOPING.keep.points.map((point) => (
-                <DashItem key={point}>{point}</DashItem>
+  useBeat("scoping", ref);
+  useReveal(ref);
+
+  return (
+    <section id="scoping" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
+      <Container>
+        <div className="grid lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SectionHeading title={SCOPING.title} body={SCOPING.body} />
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:mt-14 lg:grid-cols-12 lg:gap-x-6">
+          <Card data-reveal className="p-7 lg:col-span-5 lg:col-start-1">
+            <span className="grid size-10 place-items-center rounded-rc-control bg-rc-blue-soft">
+              <Workflow {...icon} className="size-5 text-rc-blue-deep" />
+            </span>
+            <h3 className={cn(TYPE.h3, "mt-5")}>{SCOPING.automate.title}</h3>
+            <ul className="mt-5 space-y-3.5">
+              {SCOPING.automate.points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[16px] leading-[1.5] text-rc-body">
+                  <Check {...icon} className="mt-[3px] size-[18px] shrink-0 text-rc-blue-deep" />
+                  <span>{point}</span>
+                </li>
               ))}
             </ul>
-          </Reveal>
+          </Card>
+
+          <Card data-reveal data-reveal-delay="1" className="p-7 lg:col-span-5 lg:col-start-8">
+            <span className="grid size-10 place-items-center rounded-rc-control bg-rc-bg">
+              <UsersRound {...icon} className="size-5 text-rc-ink-2" />
+            </span>
+            <h3 className={cn(TYPE.h3, "mt-5")}>{SCOPING.keep.title}</h3>
+            <ul className="mt-5 space-y-3.5">
+              {SCOPING.keep.points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[16px] leading-[1.5] text-rc-body">
+                  <UserRound {...icon} className="mt-[3px] size-[18px] shrink-0 text-rc-ink-2" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }

@@ -1,95 +1,69 @@
 "use client";
 
-import { useId, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, Phone, Plus } from "lucide-react";
-import { EASE } from "@/components/landing/v2/motion";
-import { Reveal, Section, SectionHeader } from "./ui";
-import { CONTACT, FAQS, FAQ_HEADER } from "./content";
+import { useRef } from "react";
+import { Clock, MessageCircle, Phone } from "lucide-react";
+import { Container, SECTION_PAD, SectionHeading, TYPE } from "./kit/layout";
+import { Panel } from "./kit/surface";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./kit/accordion";
+import { cn } from "./kit/cn";
+import { CONTACT, CONTACT_LABELS, FAQS, FAQ_HEADER } from "./content";
+import { useBeat } from "./motion/store";
+import { useReveal } from "./motion/reveal";
+
+const LINK =
+  "inline-flex min-h-11 items-center gap-3 rounded-rc-control text-[16px] font-medium text-rc-blue-deep underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2";
 
 export function FAQ() {
-  const [openItems, setOpenItems] = useState<ReadonlySet<number>>(new Set([0]));
-  const baseId = useId();
+  const ref = useRef<HTMLElement>(null);
+  useBeat("faq", ref);
+  useReveal(ref);
   const firstFounder = CONTACT.founders[0];
 
-  function toggle(i: number) {
-    setOpenItems((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
-  }
-
   return (
-    <Section id="faq" tone="white">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-          <SectionHeader eyebrow={FAQ_HEADER.eyebrow} title={FAQ_HEADER.title} body={FAQ_HEADER.body} />
-          <div className="mt-6 flex flex-col items-start gap-3">
-            <a
-              href={`tel:${firstFounder.phoneHref}`}
-              className="inline-flex items-center gap-2 text-[15px] font-medium text-rc-teal-deep hover:text-rc-ink"
-            >
-              <Phone className="h-4 w-4" strokeWidth={1.75} />
-              {firstFounder.phone}
-            </a>
-            <a
-              href={CONTACT.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[15px] font-medium text-rc-teal-deep hover:text-rc-ink"
-            >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-              WhatsApp us
-            </a>
-          </div>
-        </div>
+    <section id="faq" ref={ref} className={cn(SECTION_PAD)}>
+      <Container>
+        <Panel className="p-6 sm:p-10 lg:p-14">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+              <SectionHeading title={FAQ_HEADER.title} body={FAQ_HEADER.body} />
 
-        <div className="border-t border-rc-line lg:col-span-8">
-          {FAQS.map((faq, i) => {
-            const isOpen = openItems.has(i);
-            const panelId = `${baseId}-panel-${i}`;
-            const buttonId = `${baseId}-button-${i}`;
-            return (
-              <Reveal key={faq.q} delay={Math.min(i, 6) * 0.03} className="border-b border-rc-line">
-                <button
-                  type="button"
-                  id={buttonId}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => toggle(i)}
-                  className="flex w-full items-start justify-between gap-6 py-6 text-left text-[17px] font-medium text-rc-ink"
-                >
-                  {faq.q}
-                  <Plus
-                    className={`h-5 w-5 shrink-0 text-rc-muted transition-transform duration-200 ${
-                      isOpen ? "rotate-45" : ""
-                    }`}
-                    strokeWidth={1.75}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: EASE }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-6 pr-10 text-[15.5px] leading-[1.7] text-rc-body">{faq.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
-    </Section>
+              <div data-reveal className="mt-6">
+                <ul className="flex flex-col items-start">
+                  <li>
+                    <a href={"tel:" + firstFounder.phoneHref} className={cn(LINK, "tabular-nums")}>
+                      <Phone aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 shrink-0" />
+                      {firstFounder.phone}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={LINK}>
+                      <MessageCircle aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 shrink-0" />
+                      {CONTACT_LABELS.whatsappShort}
+                    </a>
+                  </li>
+                </ul>
+                <p className={cn(TYPE.caption, "mt-2 flex items-center gap-3 py-2")}>
+                  <Clock aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 shrink-0" />
+                  <span>
+                    {CONTACT_LABELS.callingHours}: {CONTACT.callingHours}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div data-reveal className="lg:col-span-7 lg:col-start-6">
+              <Accordion type="multiple" defaultValue={["faq-0"]} className="border-t border-rc-line">
+                {FAQS.map((faq, i) => (
+                  <AccordionItem key={faq.q} value={"faq-" + i}>
+                    <AccordionTrigger className="text-[17px] leading-snug">{faq.q}</AccordionTrigger>
+                    <AccordionContent className="max-w-[65ch] text-[16px] leading-[1.6]">{faq.a}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+        </Panel>
+      </Container>
+    </section>
   );
 }

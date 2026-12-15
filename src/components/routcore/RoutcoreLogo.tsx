@@ -1,26 +1,30 @@
+import { MARK_BLUE_PATHS, MARK_NAVY_PATHS, MARK_VIEWBOX } from "./three/markPaths";
+
 /**
- * Routcore wordmark: a small ink-square route mark plus the "Routcore" word.
- * `onDark` swaps text/mark fills for use on the ink header/footer bands.
+ * The Routcore logo: the R mark (navy letterform, blue route strokes) and the
+ * wordmark with its blue R. `onDark` swaps the navy for white on the footer band.
  */
 export function RoutcoreLogo({ onDark = false }: { onDark?: boolean }) {
+  const navy = onDark ? "#FFFFFF" : "#0B1F3B";
+  const blue = onDark ? "#45B0FF" : "#1592F5";
   return (
-    <a href="#top" aria-label="Routcore home" className="inline-flex items-center gap-2.5">
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-        <rect width="26" height="26" rx="7" className={onDark ? "fill-white/10" : "fill-rc-ink"} />
-        <path
-          d="M8 18 C8 12.5 12 9 18 9"
-          className="stroke-white"
-          strokeWidth={1.8}
-          fill="none"
-          strokeLinecap="round"
-        />
-        <circle cx="8" cy="18" r="2.2" className="fill-white" />
-        <circle cx="18" cy="9" r="2.8" className="fill-rc-aqua" />
+    <a
+      href="#top"
+      aria-label="Routcore home"
+      className={`inline-flex min-h-11 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+        onDark ? "focus-visible:ring-white focus-visible:ring-offset-rc-ink" : "focus-visible:ring-rc-blue-deep"
+      }`}
+    >
+      <svg width="30" height="27" viewBox={MARK_VIEWBOX} aria-hidden="true">
+        {MARK_NAVY_PATHS.map((d) => (
+          <path key={d} d={d} fill={navy} />
+        ))}
+        {MARK_BLUE_PATHS.map((d) => (
+          <path key={d} d={d} fill={blue} />
+        ))}
       </svg>
-      <span
-        className={`text-[17px] font-semibold tracking-[-0.02em] ${onDark ? "text-white" : "text-rc-ink"}`}
-      >
-        Routcore
+      <span className={`text-[18px] font-semibold tracking-[-0.02em] ${onDark ? "text-white" : "text-rc-ink"}`}>
+        <span style={{ color: blue }}>R</span>outcore
       </span>
     </a>
   );
