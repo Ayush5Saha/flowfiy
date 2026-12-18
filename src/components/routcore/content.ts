@@ -57,18 +57,10 @@ export const NAV = [
 // ── Hero ───────────────────────────────────────────────────────
 
 export const HERO = {
-  badge: "Custom AI systems and workflows",
-  titleLead: "We build AI systems for the work your team repeats",
-  titleAccent: "every day",
-  body: "Routcore designs and builds one AI system around how your business runs. It processes documents, updates your records, chases payments, answers routine questions and sends your reports, day and night, without hiring more people.",
-  primaryCta: { label: "Book a consultation call", href: "#contact" },
-  secondaryCta: { label: "See what we automate", href: "#services" },
-  /** Plain statements of facts stated elsewhere on the page (Comparison, Services). No figures. */
-  points: [
-    "Runs every day, including nights and holidays",
-    "Built around your own process",
-    "The same team handles the extra volume",
-  ],
+  badge: "Custom AI systems & workflows",
+  body: "Routcore builds AI systems that process invoices, update records and answer customers in the tools your team already uses.",
+  primaryCta: { label: "Book a consultation", href: "#contact" },
+  secondaryCta: { label: "See how it works", href: "#services" },
 } as const;
 
 // ── Trust strip ────────────────────────────────────────────────

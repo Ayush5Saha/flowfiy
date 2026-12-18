@@ -24,7 +24,7 @@ export function Comparison() {
   return (
     <section id="outcomes" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
       <Container className="grid gap-x-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-12">
           <SectionHeading title={COMPARISON.title} body={COMPARISON.body} />
 
           <Card className="mt-10 overflow-hidden lg:mt-12">

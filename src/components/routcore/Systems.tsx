@@ -21,7 +21,7 @@ const chip =
 
 export function Systems() {
   const ref = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<string>(ALL_LABEL);
+  const [active, setActive] = useState<string>(SYSTEM_CATEGORIES[0]);
   // Phones: "All" opens with the first few cards, so 21 stacked cards don't become a 5,000px wall.
   const [expanded, setExpanded] = useState(false);
   const collapsed = active === ALL_LABEL && !expanded;

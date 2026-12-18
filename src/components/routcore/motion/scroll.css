@@ -1,0 +1,226 @@
+/* The extra scroll distance exists only while the enhanced scene is running. */
+.rc-voyage[data-travel]::after {
+  content: "";
+  display: block;
+  height: 205svh;
+}
+.rc-voyage[data-travel] .rc-hero {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--panel-height, 100svh)));
+  min-height: 100svh;
+}
+.rc-voyage .rc-hero > .rc-wrap {
+  position: relative;
+}
+.rc-voyage .rc-engine {
+  top: 50%;
+  margin-top: 0;
+  translate: -50% -50%;
+}
+.rc-voyage .rc-stage {
+  min-height: max(608px, calc(100svh - 174px));
+}
+.rc-flight,
+.rc-orbit,
+.rc-skip-flight,
+.rc-flight-title {
+  position: absolute;
+  visibility: hidden;
+  opacity: 0;
+}
+.rc-flight {
+  inset: auto 0 0;
+  height: 100svh;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #073f99 0%, #051f58 23%, #020e29 58%, #010817 100%);
+}
+.rc-flight canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rc-flight-title {
+  bottom: 12%;
+  width: 100%;
+  color: white;
+  font-weight: 550;
+  text-align: center;
+  letter-spacing: -0.055em;
+  font-size: clamp(27px, 5.3vw, 88px);
+  transform: translateY(50px);
+}
+.rc-skip-flight {
+  bottom: 5%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 40px;
+  padding: 12px 20px;
+  background: #eff8ffed;
+  border: 1px solid #ffffff;
+  color: #061e43;
+  font-size: 14px;
+  font-weight: 550;
+  z-index: 3;
+}
+.rc-orbit {
+  left: 50%;
+  bottom: 50svh;
+  translate: -50% 50%;
+  width: min(85vw, 104svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #388bef45;
+  background: repeating-conic-gradient(from 0deg, #4086ff6b 0 0.15deg, transparent 0.15deg 2.5deg);
+  mask-image: radial-gradient(
+    circle,
+    transparent 48%,
+    black 48.3% 49%,
+    transparent 49.4% 50%,
+    black 50.3% 55%,
+    transparent 55.25% 63%,
+    black 63.3% 64.3%,
+    transparent 64.6% 69%,
+    black 69.2%
+  );
+}
+.rc-orbit i {
+  position: absolute;
+  inset: 9%;
+  border: 4px solid #138bff;
+  border-radius: 50%;
+  clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%, 50% 50%);
+}
+.rc-orbit i:nth-child(2) {
+  inset: 14%;
+  rotate: 69deg;
+  border-width: 2px;
+}
+.rc-orbit i:nth-child(3) {
+  inset: 4%;
+  rotate: 122deg;
+  border-width: 9px;
+}
+@media (max-width: 767px) {
+  .rc-voyage[data-travel]::after {
+    height: 155svh;
+  }
+  .rc-voyage .rc-stage {
+    min-height: min(825px, calc(100svh - 140px));
+  }
+  .rc-voyage .rc-engine {
+    top: auto;
+    translate: none;
+    margin-top: 8px;
+  }
+  .rc-orbit {
+    width: 120vw;
+  }
+  .rc-flight-title {
+    bottom: 20%;
+  }
+}
+.rc-nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #1367fa, #39cdfc);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rc-nav::after {
+      animation: rc-journey linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes rc-journey {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+.rc-type-stage {
+  position: relative;
+  isolation: isolate;
+}
+.rc-statement {
+  position: relative;
+  z-index: 1;
+}
+.rc-loop {
+  width: 20%;
+  position: absolute;
+  aspect-ratio: 1;
+  perspective: 800px;
+  pointer-events: none;
+}
+.rc-loop-right {
+  right: 1%;
+  top: -22%;
+}
+.rc-loop-left {
+  left: 6%;
+  bottom: -10%;
+}
+.rc-loop > div {
+  width: 100%;
+  height: 100%;
+  transform: rotateX(38deg) rotateY(-32deg);
+  transform-style: preserve-3d;
+}
+.rc-loop i {
+  position: absolute;
+  width: 23%;
+  height: 23%;
+  left: 38.5%;
+  top: 38.5%;
+  box-shadow:
+    inset 0 0 6px #fff,
+    0 2px 1px #003aa9;
+  border: 1px solid #b0ebff;
+  border-radius: 18%;
+  background: linear-gradient(150deg, #fff, #429aff 30%, #0052d5 72%, #6ce6ff 92%, #fff);
+}
+.rc-loop i:nth-child(4n) {
+  background: linear-gradient(60deg, #7ae3ff, #0024a7, #a2efff);
+}
+.rc-repeats {
+  position: relative;
+}
+.rc-site #scoping,
+.rc-site #systems,
+.rc-site #contact {
+  overflow: clip;
+}
+.rc-site .rc-console:focus-within {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rc-process-engine .rc-machine {
+    transition:
+      rotate 0.85s cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .rc-process-engine[data-step="0"] .rc-machine {
+    rotate: -12deg;
+    scale: 0.93;
+  }
+  .rc-process-engine[data-step="1"] .rc-machine {
+    rotate: 10deg;
+    scale: 1.02;
+  }
+  .rc-process-engine[data-step="2"] .rc-machine {
+    rotate: -5deg;
+    scale: 0.94;
+  }
+  .rc-process-engine[data-step="3"] .rc-machine {
+    rotate: 0deg;
+    scale: 1.12;
+  }
+}

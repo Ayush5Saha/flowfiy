@@ -37,13 +37,13 @@ export function MobileCtaBar() {
       )}
     >
       <div className="mx-auto flex max-w-md gap-3">
-        <Button asChild variant="secondary" className="flex-1 px-4">
+        <Button asChild variant="secondary" className="flex-1 rounded-full px-4 max-[410px]:px-2 max-[410px]:text-[13px]">
           <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
             <MessageCircle aria-hidden="true" strokeWidth={1.75} />
             {CONTACT_LABELS.whatsappShort}
           </a>
         </Button>
-        <Button asChild className="flex-1 px-4">
+        <Button asChild className="flex-1 rounded-full px-4 max-[410px]:px-2 max-[410px]:text-[13px]">
           <a href="#contact">Book a consultation</a>
         </Button>
       </div>

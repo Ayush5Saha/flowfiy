@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { RoutcoreHeader } from "./RoutcoreHeader";
 import { Hero } from "./Hero";
 import { TrustStrip } from "./TrustStrip";
@@ -16,15 +16,13 @@ import { Contact } from "./Contact";
 import { RoutcoreFooter } from "./RoutcoreFooter";
 import { MobileCtaBar } from "./MobileCtaBar";
 import { MotionProvider } from "./motion/MotionProvider";
-import { SceneLayer } from "./three/SceneLayer";
+import { ScrollScenes } from "./motion/ScrollScenes";
+import "./glass.css";
+import "./motion/scroll.css";
 import { SKIP_LINK } from "./content";
 
-/**
- * v3 (Direction B, "The Route"): one fixed 3D stage behind the whole page and
- * real content in normal flow above it. The rest of the site is dark; this page
- * sets a light ground and restores it on unmount.
- */
 export function RoutcorePage() {
+  const [active, select] = useState(0);
   useEffect(() => {
     const previousBg = document.body.style.backgroundColor;
     document.body.style.backgroundColor = "#F5F8FA";
@@ -35,8 +33,7 @@ export function RoutcorePage() {
 
   return (
     <MotionProvider>
-      <div className="relative min-h-screen font-sans text-rc-body antialiased" style={{ colorScheme: "light" }}>
-        <SceneLayer />
+      <div className="rc-site relative min-h-screen font-sans text-rc-body antialiased" style={{ colorScheme: "light" }}>
         <div className="relative z-10">
           <a
             href="#main"
@@ -46,10 +43,10 @@ export function RoutcorePage() {
           </a>
           <RoutcoreHeader />
           <main id="main" tabIndex={-1} className="focus:outline-none">
-            <Hero />
+            <Hero active={active} select={select} />
             <TrustStrip />
+            <Services active={active} select={select} />
             <Problem />
-            <Services />
             <Systems />
             <Comparison />
             <Scoping />
@@ -60,6 +57,7 @@ export function RoutcorePage() {
           </main>
           <RoutcoreFooter />
         </div>
+        <ScrollScenes />
         <MobileCtaBar />
       </div>
     </MotionProvider>

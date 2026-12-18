@@ -1,45 +1,91 @@
 "use client";
 
 import { useRef } from "react";
-import { Container, SECTION_PAD, SectionHeading } from "./kit/layout";
-import { Card } from "./kit/surface";
-import { cn } from "./kit/cn";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 import { PROBLEM } from "./content";
-import { useBeat } from "./motion/store";
-import { useReveal } from "./motion/reveal";
+import { useQuality } from "./motion/MotionProvider";
 
-/** Open section: heading on the left, the six rows in one card on the right. The 3D piles work cards under the heading. */
+// Thin glass fins follow a circle in local 3D space. Rotating the entire
+// object changes the visible edges without recalculating each fin on scroll.
+function GlassLoop({ side }: { side: "left" | "right" }) {
+  return (
+    <div className={"rc-loop rc-loop-" + side} aria-hidden="true">
+      <div>
+        {Array.from({ length: 48 }, (_, index) => (
+          <i
+            key={index}
+            style={{ transform: "rotateZ(" + index * 7.5 + "deg) translateX(160%) rotateY(70deg)" }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Problem() {
   const ref = useRef<HTMLElement>(null);
-  useBeat("problem", ref);
-  useReveal(ref);
+  const quality = useQuality();
+
+  useGSAP(
+    () => {
+      if (quality === "static") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.28 },
+          })
+          .fromTo(
+            ".rc-loop-right > div",
+            { rotationY: 42, rotationX: 75, rotationZ: -155 },
+            { rotationY: -44, rotationX: -60, rotationZ: 180 },
+            0,
+          )
+          .fromTo(
+            ".rc-loop-left > div",
+            { rotationY: -68, rotationX: -30, rotationZ: 175 },
+            { rotationY: 35, rotationX: 83, rotationZ: -180 },
+            0,
+          )
+          .fromTo(".rc-loop-right", { yPercent: 85, xPercent: 65 }, { yPercent: -85, xPercent: -65 }, 0)
+          .fromTo(".rc-loop-left", { yPercent: 65, xPercent: -75 }, { yPercent: -65, xPercent: 75 }, 0);
+        const animation = gsap.timeline({
+          scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 12%", scrub: 0.5 },
+        });
+        animation
+          .from(".rc-statement span:first-child", { xPercent: -68, rotation: -8, ease: "power2.out" }, 0)
+          .from(".rc-statement span:last-child", { xPercent: 68, rotation: 8, ease: "power2.out" }, 0)
+          .from(".rc-stack-line", { scaleX: 0, stagger: 0.05, transformOrigin: "left" }, 0);
+      });
+      return () => mm.revert();
+    },
+    { scope: ref, dependencies: [quality], revertOnUpdate: true },
+  );
 
   return (
-    <section id="problem" ref={ref} data-rc-open className={cn(SECTION_PAD)}>
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-x-6">
-        <div className="lg:col-span-5">
-          <SectionHeading title={PROBLEM.title} body={PROBLEM.body} />
+    <section id="problem" className="rc-kinetic" ref={ref}>
+      <div className="rc-wrap">
+        <div className="rc-type-stage">
+          <GlassLoop side="right" />
+          <GlassLoop side="left" />
+          <h2 className="rc-statement">
+            <span>Less repeat.</span> <span>More time.</span>
+          </h2>
         </div>
-
-        <Card className="lg:col-span-6 lg:col-start-7">
-          <ul className="divide-y divide-rc-line px-6 sm:px-8">
+        <div className="rc-repeats">
+          <p>{PROBLEM.title}</p>
+          <ul>
             {PROBLEM.rows.map((row) => (
-              <li
-                key={row.title}
-                data-reveal
-                className="py-5 sm:py-6"
-              >
-                <div>
-                  <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-rc-ink">
-                    {row.title}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] leading-[1.6] text-rc-body sm:text-[16px]">{row.body}</p>
-                </div>
+              <li key={row.title}>
+                <div className="rc-stack-line" />
+                {row.title}
               </li>
             ))}
           </ul>
-        </Card>
-      </Container>
+        </div>
+      </div>
     </section>
   );
 }

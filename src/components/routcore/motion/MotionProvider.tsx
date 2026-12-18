@@ -15,8 +15,6 @@ export function useQuality(): Quality {
   return useContext(QualityContext);
 }
 
-const HEADER_OFFSET = -72;
-
 let activeLenis: Lenis | null = null;
 
 /**
@@ -39,7 +37,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const [quality, setQuality] = useState<Quality>("static");
 
   useEffect(() => {
-    setQuality(detectQuality());
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setQuality(detectQuality());
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
@@ -76,7 +78,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       const target = document.querySelector<HTMLElement>(id);
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target, { offset: HEADER_OFFSET });
+      // Lenis reads the section's responsive scroll-margin-top.
+      lenis.scrollTo(target);
       history.replaceState(null, "", id);
     }
     document.addEventListener("click", onAnchorClick);

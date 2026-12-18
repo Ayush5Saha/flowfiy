@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Container, SECTION_PAD, SectionHeading, TYPE } from "./kit/layout";
+import { GlassEngine } from "./GlassEngine";
 import { Card } from "./kit/surface";
 import { Button } from "./kit/button";
 import { cn } from "./kit/cn";
@@ -19,11 +20,11 @@ const STEPS = PROCESS.steps;
 const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep focus-visible:ring-offset-2";
 
-/** True while the viewport is at least 1024px wide (live, after mount). */
+/** Pin the animated process only when all its steps fit above the fold. */
 function useWide() {
   const [wide, setWide] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 790px)");
     const on = () => setWide(mq.matches);
     on();
     mq.addEventListener("change", on);
@@ -74,7 +75,7 @@ function PlanDocument() {
 function ConsultationCard({ className }: { className?: string }) {
   return (
     <div data-reveal className={className}>
-      <div className="rounded-rc-panel bg-rc-ink p-8 sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:p-14">
+      <div className="rounded-rc-panel bg-rc-ink p-5 sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:p-14">
         <div className="lg:col-span-6">
           <h3 className="text-balance text-[36px] font-[620] leading-[1.06] tracking-[-0.035em] text-white lg:text-[44px]">
             {CONSULTATION.title}
@@ -82,7 +83,7 @@ function ConsultationCard({ className }: { className?: string }) {
           <p className="mt-5 max-w-[520px] text-[16px] leading-[1.65] text-white/75 sm:text-[18px]">
             {CONSULTATION.body}
           </p>
-          <Button asChild className="mt-8">
+          <Button asChild className="mt-8 max-sm:px-3 max-sm:text-[13px]">
             <a href={CONSULTATION.cta.href}>
               {CONSULTATION.cta.label}
               <ArrowRight aria-hidden="true" />
@@ -115,7 +116,7 @@ export function Process() {
     setStep(0);
   }, []);
 
-  // The one pinned moment: scroll through the sticky track picks the step and grows the rail's line.
+  // Process walkthrough: scroll through the sticky track picks the step and grows the rail's line.
   useGSAP(
     () => {
       if (!track || !trackRef.current) return;
@@ -176,7 +177,7 @@ export function Process() {
     >
       {track ? (
         <>
-          <div ref={trackRef} className="relative" style={{ height: `calc(100svh + ${STEPS.length} * 65svh)` }}>
+          <div ref={trackRef} className="relative" style={{ height: `calc(100svh + ${STEPS.length} * 40svh)` }}>
             <div className="sticky top-16 h-[calc(100svh-4rem)]">
               <Container className="grid h-full grid-cols-12 content-center gap-x-6">
                 <div className="col-span-5">
@@ -260,6 +261,9 @@ export function Process() {
                       </li>
                     ))}
                   </ol>
+                </div>
+                <div className="rc-process-engine" data-step={active}>
+                  <GlassEngine />
                 </div>
               </Container>
             </div>

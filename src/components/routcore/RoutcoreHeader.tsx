@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, Menu, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Menu, X } from "lucide-react";
 import { RoutcoreLogo } from "./RoutcoreLogo";
 import { Container } from "./kit/layout";
 import { Button } from "./kit/button";
@@ -62,7 +61,7 @@ export function RoutcoreHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 h-16 border-b transition-[background-color,border-color] duration-300",
+        "rc-nav sticky top-0 z-50 h-16 border-b transition-[background-color,border-color] duration-300",
         scrolled || open
           ? "border-rc-line/80 bg-white/80 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-white"
           : "border-transparent bg-transparent",
@@ -71,13 +70,6 @@ export function RoutcoreHeader() {
       <Container className="flex h-16 items-center justify-between">
         <div className="flex items-center gap-4">
           <RoutcoreLogo />
-          <span aria-hidden="true" className="hidden h-4 w-px bg-rc-line lg:block" />
-          <Link
-            href="/"
-            className="hidden rounded text-[13px] text-rc-muted transition-colors hover:text-rc-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue-deep lg:block"
-          >
-            by Flowfiy
-          </Link>
         </div>
 
         <nav aria-label="Routcore sections" className="hidden items-center gap-6 md:flex lg:gap-8">
@@ -93,15 +85,7 @@ export function RoutcoreHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild size="sm" variant="secondary">
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden="true" strokeWidth={1.75} />
-              <span className="sr-only lg:not-sr-only">{CONTACT_LABELS.whatsappShort}</span>
-            </a>
-          </Button>
-          <Button asChild size="sm">
-            <a href="#contact">Book a consultation</a>
-          </Button>
+          <a className="rc-action" href="#contact">Book a consultation<ArrowUpRight size={16} /></a>
         </div>
 
         <button
