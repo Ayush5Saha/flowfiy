@@ -16,3 +16,12 @@ export async function request<T>(data: Action): Promise<T> {
   return result;
 }
 export const message = (err: unknown) => (err instanceof Error ? err.message : "Please try again.");
+
+export function date(when?: string | null) {
+  return when
+    ? new Date(when).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })
+    : "Time unavailable";
+}
+export function readable(value?: string | null) {
+  return value?.replaceAll("_", " ") || "Unknown";
+}

@@ -1,8 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actions, provider, VoiceError } from "../src/lib/voice/provider";
+import { actions, provider, VoiceError, type Call } from "../src/lib/voice/provider";
 import { publish } from "../src/lib/voice/publish";
-import { numbersFor, templates, scriptFor, workflowSchema } from "../src/lib/voice/workflow";
+import {
+  callsCsv,
+  numbersFor,
+  retryNumbers,
+  templates,
+  totals,
+  scriptFor,
+  workflowSchema,
+} from "../src/lib/voice/workflow";
 
 test("each template can generate a complete branching prompt", () => {
   for (const w of templates) {
@@ -279,8 +287,35 @@ test("later history pages keep the first page's window and publishing needs its 
   assert.equal(((await provider({ action: "overview" })) as { publishing: boolean }).publishing, true);
 });
 
-test("retry workflows exclude tests and people reached since a missed call", async () => {
-  const { retryNumbers } = await import("../src/lib/voice/workflow");
+test("numbers from call records can be matched and dialled again", async (t) => {
+  const old = process.env.HUMANAWAAZ_API_KEY;
+  process.env.HUMANAWAAZ_API_KEY = "local-test-only";
+  t.after(() => {
+    if (old) process.env.HUMANAWAAZ_API_KEY = old;
+    else delete process.env.HUMANAWAAZ_API_KEY;
+  });
+  const seen: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    seen.push(new URL(url).search);
+    // The live service returns numbers without the leading +.
+    return Response.json({
+      calls: [
+        { call_id: "a", to_number: "919876543210", dial_outcome: "no_answer", duration_seconds: 0 },
+        { call_id: "b", to_number: "6591234567", dial_outcome: "no_answer", duration_seconds: 0 },
+        { call_id: "c", to_number: "919876543211", dial_outcome: "answered", duration_seconds: 90 },
+      ],
+    });
+  });
+  const { calls } = (await provider({ action: "calls", agent: "demo", days: 90 })) as { calls: Call[] };
+  assert.equal(seen[0], "?days=90");
+  assert.deepEqual(retryNumbers(calls, "no_answer"), ["+919876543210", "+6591234567"]);
+  assert.deepEqual(numbersFor("919876543210\n912345678901").numbers, ["+919876543210"]);
+  assert.deepEqual(totals(calls), { answered: 1, minutes: 1.5 });
+  const csv = callsCsv([{ ...calls[2], created_at: "2026-12-28T10:00:00Z", end_reason: 'said "no"' }]);
+  assert.equal(csv.split("\r\n")[1], '"+919876543211","2026-12-28 15:30:00","answered","said ""no""","90","no"');
+});
+
+test("retry workflows exclude tests and people reached since a missed call", () => {
   const calls = [
     { to_number: "+12025550101", dial_outcome: "answered" },
     { to_number: "+12025550101", dial_outcome: "busy" },

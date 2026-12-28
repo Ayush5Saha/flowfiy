@@ -7,7 +7,9 @@ import type { Agent } from "@/lib/voice/provider";
 import type { Workflow, Campaign } from "@/lib/voice/workflow";
 import { request, message } from "./client";
 import { Builder } from "./Builder";
-import { Calling, HistoryView } from "./Calling";
+import { Calling } from "./Calling";
+import { HistoryView } from "./History";
+import { AgentView } from "./AgentView";
 
 export function SignIn() {
   const [error, setError] = useState("");
@@ -70,8 +72,8 @@ export function SignIn() {
   );
 }
 
-type View = "Workflows" | "Make calls" | "Call history";
-const views: View[] = ["Workflows", "Make calls", "Call history"];
+type View = "Workflows" | "Make calls" | "Call history" | "Agent";
+const views: View[] = ["Workflows", "Make calls", "Call history", "Agent"];
 export function Desk() {
   const [view, setView] = useState<View>("Workflows");
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -192,8 +194,10 @@ export function Desk() {
             campaign={campaign}
             history={() => navigate("Call history")}
           />
-        ) : (
+        ) : view === "Call history" ? (
           <HistoryView key={agent.agent_id} agent={agent} />
+        ) : (
+          <AgentView key={agent.agent_id} agent={agent} publishing={publishing} />
         )}
       </div>
     </>

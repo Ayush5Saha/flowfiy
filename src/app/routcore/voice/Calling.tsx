@@ -1,25 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Agent, Call, History, Job } from "@/lib/voice/provider";
 import { campaigns, retryNumbers, matchesWorkflow, type Campaign, type Workflow } from "@/lib/voice/workflow";
-import { message, request } from "./client";
+import { date, message, readable, request } from "./client";
 
 type Status = { job: Job | null; minutes?: number | null };
-function date(when?: string | null) {
-  return when
-    ? new Date(when).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })
-    : "Time unavailable";
-}
-function readable(value?: string | null) {
-  return value?.replaceAll("_", " ") || "Unknown";
-}
-function summary(value: unknown) {
-  return typeof value === "string"
-    ? value
-    : value
-      ? JSON.stringify(value, null, 2)
-      : "Summary pending or unavailable.";
-}
-
 export function Calling({
   agent,
   publishing,
@@ -359,8 +343,8 @@ export function Calling({
                     {!!review.duplicates && <p>{review.duplicates} duplicates removed.</p>}
 
                     <label>
-                      <input type="checkbox" required />I confirmed Elite access and reviewed the live script. I
-                      have permission to call these numbers and approve usage charges.
+                      <input type="checkbox" required />I reviewed the live script. I have permission to call these
+                      numbers and approve usage charges.
                     </label>
                     <button className="vd-primary">
                       {mode === "test" ? "Place test call" : "Start " + review.numbers.length + " calls"}
@@ -389,6 +373,7 @@ export function Calling({
               failed
             </p>
             {job.started_at && <p className="vd-small">Started {date(job.started_at)} IST</p>}
+            {job.finished_at && <p className="vd-small">Finished {date(job.finished_at)} IST</p>}
             {running && (
               <>
                 <progress max={job.total || 1} value={job.dispatched ?? 0} />
@@ -414,135 +399,6 @@ export function Calling({
           <p>{checking ? "Checking status…" : "No batch in progress."}</p>
         )}
         <button onClick={history}>View call history →</button>
-      </aside>
-    </div>
-  );
-}
-
-export function HistoryView({ agent }: { agent: Agent }) {
-  const [data, set] = useState<History>({ calls: [] });
-  const [selected, select] = useState<Call>();
-  const [error, fail] = useState("");
-  const [busy, wait] = useState(true);
-  const [filter, change] = useState("");
-  const [query, search] = useState({ phone: "", rev: 0, cursor: "" });
-  useEffect(() => {
-    let stale = false;
-    wait(true);
-    fail("");
-    if (!query.cursor) {
-      select(undefined);
-      set({ calls: [] });
-    }
-    request<History>({
-      action: "calls",
-      agent: agent.agent_id,
-      phone: query.phone,
-      cursor: query.cursor || undefined,
-    })
-      .then((v) => {
-        if (!stale) set((prev) => ({ ...v, calls: query.cursor ? [...prev.calls, ...v.calls] : v.calls }));
-      })
-      .catch((e) => {
-        if (!stale) fail(message(e));
-      })
-      .finally(() => {
-        if (!stale) wait(false);
-      });
-    return () => {
-      stale = true;
-    };
-  }, [agent.agent_id, query]);
-  async function open(call: string) {
-    wait(true);
-    fail("");
-    select(undefined);
-    try {
-      select(await request<Call>({ action: "detail", call }));
-    } catch (e) {
-      fail(message(e));
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <div className="vd-columns vd-history">
-      <section>
-        <h2>{agent.name} · Last 30 days</h2>
-        <form
-          className="vd-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            search({ phone: filter.trim(), cursor: "", rev: query.rev + 1 });
-          }}
-        >
-          <input
-            type="tel"
-            maxLength={32}
-            placeholder="Filter by phone number"
-            aria-label="Filter by phone number"
-            value={filter}
-            onChange={(e) => change(e.target.value)}
-          />
-          <button className="vd-secondary" disabled={busy}>
-            {filter ? "Search" : "Refresh"}
-          </button>
-        </form>
-        {error && <p role="alert">{error}</p>}
-        {!busy && !error && !data.calls.length && <p>No calls found.</p>}
-        {data.calls.map((c) => (
-          <button
-            disabled={busy}
-            className="vd-call"
-            key={c.call_id}
-            aria-pressed={selected?.call_id === c.call_id}
-            onClick={() => open(c.call_id)}
-          >
-            <span>
-              {c.to_number} {c.is_test ? "· Test" : ""}
-              <small>{date(c.created_at)} IST</small>
-            </span>
-            <span>
-              {readable(c.dial_outcome || c.status || c.state)}
-              <small>{c.duration_seconds ?? 0} sec</small>
-            </span>
-          </button>
-        ))}
-        {busy && <p role="status">Loading…</p>}
-        {data.next_cursor && (
-          <button disabled={busy} onClick={() => search({ ...query, cursor: data.next_cursor! })}>
-            Older calls
-          </button>
-        )}
-      </section>
-      <aside>
-        {!selected ? (
-          <p>Select a call to read the summary and transcript.</p>
-        ) : (
-          <>
-            <div className="vd-tools">
-              <h3>{selected.to_number}</h3>
-              <button disabled={busy} onClick={() => open(selected.call_id)}>
-                Refresh
-              </button>
-            </div>
-            <pre>{summary(selected.summary)}</pre>
-            <h3>Transcript</h3>
-            {Array.isArray(selected.transcript) && selected.transcript.length ? (
-              selected.transcript.map((line, i) => (
-                <p key={i}>
-                  <strong>{line.speaker}</strong> {line.text}
-                </p>
-              ))
-            ) : (
-              <pre>
-                {typeof selected.transcript === "string"
-                  ? selected.transcript
-                  : "Transcript pending or unavailable."}
-              </pre>
-            )}
-          </>
-        )}
       </aside>
     </div>
   );

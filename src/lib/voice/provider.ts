@@ -32,6 +32,7 @@ export const actions = z.discriminatedUnion("action", [
     ...agentId,
     cursor: z.string().max(2048).optional(),
     phone: z.string().max(32).optional(),
+    days: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional(),
   }),
   z.object({ action: z.literal("detail"), call: id }),
   z.object({ action: z.literal("status"), ...agentId }),
@@ -66,6 +67,15 @@ const fullAgent = agentSchema.extend({
   first_message: z.string().nullish(),
   live_version_id: id.nullish(),
   updated_at: z.string().nullish(),
+  description: z.string().nullish(),
+  phone_number: z.string().nullish(),
+  gender: z.string().nullish(),
+  max_call_duration_seconds: z.number().nullish(),
+  voicemail_detection: z.boolean().nullish(),
+  ivr_hangup: z.boolean().nullish(),
+  bg_audio: z.string().nullish(),
+  timezone: z.string().nullish(),
+  transfer_number: z.string().nullish(),
 });
 export type Agent = z.infer<typeof fullAgent>;
 const job = z.object({
@@ -74,14 +84,18 @@ const job = z.object({
   dispatched: z.number().nullish(),
   failed: z.number().nullish(),
   started_at: z.string().nullish(),
+  finished_at: z.string().nullish(),
 });
 export type Job = z.infer<typeof job>;
+// Call records drop the leading +, which every number needs before it can be dialled or matched again.
+const dialled = z.string().transform((value) => (/^[1-9]\d{6,14}$/.test(value) ? "+" + value : value));
 const call = z.object({
   call_id: id,
-  to_number: z.string().nullish(),
+  to_number: dialled.nullish(),
   status: z.string().nullish(),
   state: z.string().nullish(),
   dial_outcome: z.string().nullish(),
+  end_reason: z.string().nullish(),
   duration_seconds: z.number().nullish(),
   created_at: z.string().nullish(),
   is_test: z.boolean().optional(),
@@ -89,8 +103,16 @@ const call = z.object({
 const detail = call.extend({
   summary: z.unknown(),
   transcript: z
-    .union([z.string(), z.array(z.object({ speaker: z.string().nullish(), text: z.string().nullish() }))])
+    .union([
+      z.string(),
+      z.array(
+        z.object({ speaker: z.string().nullish(), text: z.string().nullish(), start_ms: z.number().nullish() }),
+      ),
+    ])
     .nullish(),
+  extraction: z.array(z.record(z.unknown())).nullish(),
+  variables: z.array(z.object({ key: z.string(), value: z.unknown() })).nullish(),
+  poll_after_seconds: z.number().nullish(),
 });
 const paging = z.object({
   next_cursor: z.string().nullish(),
@@ -192,7 +214,7 @@ export async function provider(input: Exclude<Action, { action: "publish" }>) {
   if (input.action === "agent") return getAgent();
   if (input.action === "calls") {
     // Later pages are only valid with the first page's window, so it travels inside our cursor.
-    const query = new URLSearchParams(input.cursor ? {} : { days: "30" });
+    const query = new URLSearchParams(input.cursor ? {} : { days: String(input.days ?? 30) });
     const page = new URLSearchParams(input.cursor);
     for (const key of ["cursor", "window_start", "window_end"]) {
       const value = page.get(key);

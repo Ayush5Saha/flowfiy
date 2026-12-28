@@ -459,6 +459,33 @@
   flex: 1;
   min-width: 150px;
 }
+.vd-history .vd-filters select {
+  flex: 1;
+  min-width: 140px;
+}
+.vd-facts {
+  margin: 16px 0;
+}
+.vd-facts div {
+  display: grid;
+  grid-template-columns: minmax(110px, 42%) 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.vd-facts dd {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.vd-facts :is(dt, dd)::first-letter {
+  text-transform: uppercase;
+}
+.vd-speaker {
+  text-transform: capitalize;
+}
+.vd-columns aside .vd-opening {
+  background: #fff;
+}
 .vd-call {
   width: 100%;
   text-align: left;

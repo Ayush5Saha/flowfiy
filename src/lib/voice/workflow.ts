@@ -24,6 +24,40 @@ export function retryNumbers(
   return result.slice(0, 500);
 }
 
+type Row = {
+  to_number?: string | null;
+  created_at?: string | null;
+  dial_outcome?: string | null;
+  status?: string | null;
+  state?: string | null;
+  end_reason?: string | null;
+  duration_seconds?: number | null;
+  is_test?: boolean;
+};
+
+export function totals(calls: Row[]) {
+  const seconds = calls.reduce((sum, c) => sum + (c.duration_seconds ?? 0), 0);
+  return {
+    answered: calls.filter((c) => c.dial_outcome === "answered").length,
+    minutes: Math.round(seconds / 6) / 10,
+  };
+}
+
+export function callsCsv(calls: Row[]) {
+  const cell = (value: unknown) => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+  const rows = calls.map((c) => [
+    c.to_number,
+    c.created_at && new Date(c.created_at).toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }),
+    c.dial_outcome || c.status || c.state,
+    c.end_reason,
+    c.duration_seconds ?? 0,
+    c.is_test ? "yes" : "no",
+  ]);
+  return [["Phone", "Called at (IST)", "Outcome", "How it ended", "Seconds", "Test call"], ...rows]
+    .map((row) => row.map(cell).join(","))
+    .join("\r\n");
+}
+
 export const instructionLimit = 4000;
 
 export const workflowSchema = z.object({
@@ -224,6 +258,7 @@ export function numbersFor(raw: string) {
   for (const value of values) {
     let n = value.replace(/[\s()-]/g, "");
     if (/^\d{10}$/.test(n)) n = "+91" + n;
+    else if (/^91[6-9]\d{9}$/.test(n)) n = "+" + n;
     if (!/^\+[1-9]\d{6,14}$/.test(n) || (n.startsWith("+91") && n.length !== 13)) invalid.push(value);
     else numbers.add(n);
   }
