@@ -52,6 +52,10 @@ export function ScrollScenes() {
           scale: 0.75,
           y: 32,
         });
+        entrance("#voice-agent", "top 35%")
+          .from(find(".rc-industries button"), { y: 32, scale: 0.84, stagger: 0.035 })
+          .from(find(".rc-recording"), { scale: 0.87, y: 55, rotationX: -18, transformPerspective: 1200 }, 0)
+          .from(find(".rc-voice-art"), { scale: 1.65, rotation: -30 }, 0);
         entrance("#systems", "top 15%").from(find("#systems .rounded-rc-panel"), {
           y: 68,
           scale: 0.83,

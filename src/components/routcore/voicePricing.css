@@ -1,0 +1,201 @@
+#voice-agent .rc-brief a {
+  color: #075aca;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.rc-pricing {
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  align-items: center;
+  max-width: 1090px;
+  margin: 24px auto 0;
+  border: 1px solid white;
+  border-radius: 36px;
+  background: linear-gradient(120deg, #e3f1ff, #ffffff 52%);
+  box-shadow: 0 15px 60px -23px #3367ae47;
+  padding: clamp(26px, 3.2vw, 48px) 10px;
+  color: var(--navy);
+  scroll-margin-top: 98px;
+}
+.rc-price-intro,
+.rc-price-compare {
+  padding-inline: clamp(20px, 3.2vw, 48px);
+}
+.rc-price-intro h3 {
+  font-size: clamp(20px, 1.9vw, 27px);
+  letter-spacing: -0.035em;
+  font-weight: 570;
+}
+.rc-price-intro p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #405875;
+  margin: 14px 0 28px;
+}
+.rc-price-intro strong {
+  font-size: clamp(57px, 5.4vw, 82px);
+  font-weight: 580;
+  letter-spacing: -0.068em;
+  line-height: 1;
+  color: #0866e8;
+}
+.rc-price-compare {
+  border-left: 1px solid #d6e5f6;
+}
+.rc-price-volume,
+.rc-price-volume div,
+.rc-price-compare th a {
+  display: flex;
+  align-items: center;
+}
+.rc-price-volume {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rc-price-volume h4 {
+  font-size: 18px;
+  font-weight: 570;
+  letter-spacing: -0.03em;
+}
+.rc-price-volume div {
+  gap: 2px;
+  border-radius: 30px;
+  background: #edf5ff;
+  padding: 4px;
+}
+.rc-price-volume button {
+  font-size: 14px;
+  font-weight: 550;
+  min-height: 36px;
+  padding-inline: 14px;
+  border-radius: 22px;
+  color: #385574;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.rc-price-volume button:hover {
+  color: #065cd3;
+  background: white;
+}
+.rc-price-volume button[aria-pressed="true"] {
+  color: white;
+  background: #0666e7;
+}
+.rc-price-compare table {
+  width: 100%;
+  margin: 15px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.rc-price-compare :is(th, td) {
+  padding: 10px 12px;
+  text-align: inherit;
+  font-weight: 500;
+}
+.rc-price-compare th:first-child {
+  text-align: left;
+}
+.rc-price-compare thead {
+  color: #546781;
+  font-size: 13px;
+}
+.rc-price-compare th a {
+  width: fit-content;
+  gap: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #9cb2cf;
+}
+.rc-price-compare th a:hover {
+  color: #065bcf;
+}
+.rc-price-compare tbody tr:first-child > * {
+  background: #e8f3ff;
+  color: #075aca;
+  font-weight: 650;
+}
+.rc-price-compare tbody tr:first-child th {
+  border-radius: 12px 0 0 12px;
+}
+.rc-price-compare tbody tr:first-child td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.rc-price-compare tbody tr:last-child > * {
+  border-block: 1px solid #dde8f3;
+}
+.rc-price-delta {
+  font-size: 15px;
+  color: #0a488c;
+  font-weight: 530;
+}
+.rc-price-note {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #516681;
+}
+@media (max-width: 960px) {
+  .rc-price-volume button {
+    padding-inline: 10px;
+  }
+  .rc-price-compare :is(td, th) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 767px) {
+  .rc-pricing {
+    max-width: 510px;
+    display: block;
+    padding: 23px 0;
+    border-radius: 26px;
+    margin-top: 16px;
+    scroll-margin-top: 78px;
+  }
+  .rc-price-intro,
+  .rc-price-compare {
+    padding-inline: clamp(12px, 4vw, 22px);
+  }
+  .rc-price-intro {
+    text-align: center;
+  }
+  .rc-price-intro p {
+    justify-content: center;
+    margin: 10px 0 16px;
+  }
+  .rc-price-compare {
+    border: none;
+    margin-top: 24px;
+  }
+  .rc-price-volume {
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rc-price-volume h4 {
+    font-size: 16px;
+  }
+  .rc-price-volume button {
+    min-height: 38px;
+    padding-inline: 18px;
+  }
+  .rc-price-compare table {
+    font-size: 14px;
+    margin: 10px 0 14px;
+  }
+  .rc-price-compare :is(td, th) {
+    padding: 10px 4px;
+  }
+  .rc-price-compare thead {
+    font-size: 12px;
+  }
+  .rc-price-delta {
+    font-size: 14px;
+  }
+}

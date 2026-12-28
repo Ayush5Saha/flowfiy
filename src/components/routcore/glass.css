@@ -33,6 +33,7 @@
   gap: clamp(22px, 3.4vw, 52px);
 }
 .rc-nav nav a {
+  white-space: nowrap;
   color: #233953;
   transition: color 0.2s;
 }
@@ -718,6 +719,13 @@
 }
 .rc-site :where(#problem, #systems, #outcomes, #scoping, #commitments, #faq, #contact) {
   padding-block: clamp(72px, 7.6vw, 120px);
+}
+@media (min-width: 768px) and (max-width: 1050px) {
+  .rc-site .rc-nav nav {
+    position: static;
+    transform: none;
+    gap: clamp(10px, 1.55vw, 16px);
+  }
 }
 @media (max-width: 1150px) {
   .rc-wrap,

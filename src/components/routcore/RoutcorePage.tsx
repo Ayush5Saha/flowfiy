@@ -6,6 +6,7 @@ import { Hero } from "./Hero";
 import { TrustStrip } from "./TrustStrip";
 import { Problem } from "./Problem";
 import { Services } from "./Services";
+import { VoiceAgents } from "./VoiceAgents";
 import { Systems } from "./Systems";
 import { Comparison } from "./Comparison";
 import { Scoping } from "./Scoping";
@@ -46,6 +47,7 @@ export function RoutcorePage() {
             <Hero active={active} select={select} />
             <TrustStrip />
             <Services active={active} select={select} />
+            <VoiceAgents />
             <Problem />
             <Systems />
             <Comparison />

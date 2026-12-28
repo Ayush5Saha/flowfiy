@@ -7,8 +7,8 @@
  * among seven, not the headline. Keep it that way when adding copy.
  *
  * Rules for this file:
- * - No price, rate or charge language of any kind. Specifics are discussed on
- *   the consultation call, never stated on the page.
+ * - Publish per-minute pricing for voice agents only. Discuss pricing for
+ *   other custom workflows during the consultation.
  * - No em dashes in visible copy. Short sentences, plain words.
  * - No invented numbers, clients or testimonials. The example-day panel is a
  *   labelled illustration of what a system does, not a claim about results,
@@ -47,8 +47,15 @@ export const CONTACT_LABELS = {
   email: "Email",
 } as const;
 
+export const VOICE_RATES = [
+  { name: "Routcore", paise: 290, source: null },
+  { name: "Sarvam", paise: 350, source: "https://docs.sarvam.ai/voice-agents/pricing" },
+  { name: "Trikon", paise: 400, source: "https://www.trikon.tech/voice-pricing-comparison" },
+] as const;
+
 export const NAV = [
   { label: "Services", href: "#services" },
+  { label: "Voice agents", href: "#voice-agent" },
   { label: "Systems", href: "#systems" },
   { label: "Process", href: "#process" },
   { label: "FAQ", href: "#faq" },
