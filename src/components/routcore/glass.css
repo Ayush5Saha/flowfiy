@@ -3,7 +3,7 @@
   --electric: #076cf6;
   --rule: #a4bdd84a;
   color: #455c76;
-  background: linear-gradient(115deg, #fafdff, #edf5fe 62%, #e3effa);
+  background: #f8fafc;
   font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 .rc-wrap,
@@ -46,7 +46,6 @@
 .rc-example,
 .rc-example a,
 .rc-switch,
-.rc-eyebrow,
 .rc-actions {
   display: inline-flex;
   align-items: center;
@@ -59,11 +58,9 @@
   gap: 22px;
   font-size: 15px;
   font-weight: 520;
-  border-radius: 50px;
+  border-radius: 7px;
   letter-spacing: -0.015em;
-  box-shadow:
-    0 6px 18px -9px #002e6399,
-    inset 0 1px 1px #ffffff40;
+
   transition:
     background 0.24s,
     transform 0.24s;
@@ -76,7 +73,6 @@
 }
 .rc-site .rc-action:hover {
   background: #085edc;
-  transform: translateY(-2px);
 }
 .rc-action svg {
   transition: transform 0.25s;
@@ -84,7 +80,9 @@
 .rc-action:hover svg {
   transform: translate(2px, -2px);
 }
-.rc-voyage {margin-top: -82px;}
+.rc-voyage {
+  margin-top: -82px;
+}
 .rc-hero {
   padding-top: 82px;
   position: relative;
@@ -107,7 +105,6 @@
   z-index: 1;
 }
 
-.rc-eyebrow,
 .rc-mono,
 .rc-count,
 .rc-scroll {
@@ -117,18 +114,7 @@
   letter-spacing: 0.085em;
   text-transform: uppercase;
 }
-.rc-eyebrow {
-  gap: 13px;
-  color: #075cca;
-}
-.rc-beacon {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #0d79ff;
-  box-shadow: 0 0 0 5px #177fff17;
-  margin-left: 5px;
-}
+
 .rc-hero h1 {
   font-size: clamp(60px, min(7.82vw, 12.2svh), 117px);
   line-height: 0.99;
@@ -140,12 +126,7 @@
 .rc-hero h1 span {
   display: block;
 }
-.rc-accent {
-  color: var(--electric);
-  background: linear-gradient(115deg, #148bff 5%, #0054e7 80%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+
 .rc-summary {
   font-size: clamp(17px, 1.4vw, 20px);
   max-width: min(93%, 484px);
@@ -351,7 +332,7 @@
 }
 .rc-services {
   padding-block: clamp(72px, 7.8vw, 125px);
-  background: linear-gradient(160deg, #fff 4%, #eff6ff 70%, #dcecff);
+  background: #fff;
 }
 .rc-brief {
   text-align: center;
@@ -364,52 +345,109 @@
   font-weight: 570;
   color: var(--navy);
 }
-.rc-brief h2 {
-  margin: 16px 0;
-  font-size: clamp(44px, 6vw, 88px);
+.rc-services .rc-brief {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  text-align: left;
+  gap: 24px;
+  margin-bottom: 36px;
 }
-.rc-brief p:last-child {
-  font-size: clamp(16px, 1.4vw, 20px);
-  letter-spacing: -0.015em;
+.rc-services .rc-brief h2 {
+  max-width: 10em;
+  text-wrap: balance;
+}
+.rc-services .rc-brief p {
+  max-width: 410px;
+  line-height: 1.5;
+  font-size: 18px;
 }
 .rc-picker {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 40px auto 24px;
+  gap: 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #d3dfed;
 }
-.rc-picker button {
-  padding: 11px 17px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 99px;
-  background: #ffffffc9;
-  color: #2c4666;
-  border: 1px solid #cadaef;
-  transition:
-    color 0.2s,
-    background 0.2s;
+.rc-picker button,
+.rc-directory button {
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 520;
+  color: #374f68;
+  border-bottom: 2px solid transparent;
 }
-.rc-picker button:hover {
-  background: #deedff;
-}
-.rc-picker button[aria-pressed="true"] {
-  background: var(--electric);
-  color: white;
-  border-color: transparent;
+.rc-picker button:hover,
+.rc-directory button:hover,
+.rc-picker button[aria-pressed="true"],
+.rc-directory button[aria-pressed="true"] {
+  color: #065bc9;
+  border-color: currentColor;
 }
 .rc-simulation {
-  background:
-    radial-gradient(ellipse at 65% -35%, #224575, transparent 65%), linear-gradient(115deg, #101e34, #070f20);
-  border: 1px solid #0a213f;
-  box-shadow:
-    inset 0 1px 0 #ffffff4d,
-    0 0 0 5px #ffffff96,
-    0 28px 65px -36px #0e50a87a;
-  border-radius: 28px;
+  background: #0b223f;
   color: white;
   padding: clamp(24px, 4vw, 54px);
+  border-radius: 12px;
+}
+.rc-directory {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: 6%;
+  margin-top: 50px;
+}
+.rc-directory [role="group"] {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.rc-directory li {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 20px;
+  border-top: 1px solid #c7d6e8;
+  padding: 28px 0;
+}
+.rc-directory h3 {
+  font-weight: 560;
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  color: var(--navy);
+}
+.rc-directory li p {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.rc-directory small {
+  display: block;
+  margin-bottom: 8px;
+  color: #075aca;
+}
+@media (max-width: 767px) {
+  .rc-services .rc-brief,
+  .rc-directory,
+  .rc-directory li {
+    display: block;
+  }
+  .rc-services .rc-brief p,
+  .rc-directory li p {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .rc-directory {
+    margin-top: 24px;
+  }
+  .rc-directory [role="group"] {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin-bottom: 24px;
+  }
+  .rc-directory button {
+    font-size: 14px;
+  }
 }
 .rc-toolbar,
 .rc-usecases {
@@ -439,7 +477,7 @@
   gap: 10px;
   font-size: 14px;
   padding: 13px 22px;
-  border-radius: 99px;
+  border-radius: 7px;
   transition: background 0.25s;
 }
 .rc-toolbar button:hover {
@@ -457,8 +495,7 @@
 .rc-flow li {
   position: relative;
   padding: clamp(19px, 2vw, 30px);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #ffffff0f, #ffffff04);
+  border-radius: 6px;
   border: 1px solid #ffffff29;
   transition:
     background 0.35s,
@@ -547,32 +584,30 @@
 }
 .rc-site .rounded-rc-card,
 .rc-site .rounded-rc-panel:not(.bg-rc-ink) {
-  background: linear-gradient(135deg, #ffffffef, #f9fcffee 48%, #f2f8ffdf);
-  border: 1px solid #fff;
-  box-shadow:
-    0 12px 38px -22px #1a589a33,
-    0 1px 3px #1a589a12,
-    inset 0 -2px 6px #d1e7ff36;
-  border-radius: 22px;
+  background: white;
+  border: 1px solid #d9e3f0;
+  box-shadow: none;
+  border-radius: 10px;
 }
 .rc-site .rounded-rc-panel {
-  border-radius: 30px;
-}
-.rc-site .rounded-rc-card:hover {
-  border-color: #d6e9ff;
+  border-radius: 12px;
 }
 .rc-site #faq,
 .rc-site #systems {
-  background: linear-gradient(140deg, #eaf3ff, #fff 52%, #d2eaff);
+  background: white;
+}
+.rc-site #faq .rounded-rc-panel,
+.rc-site #commitments .rounded-rc-card {
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 .rc-site #contact {
-  background:
-    radial-gradient(ellipse at 10% 5%, white, transparent 64%),
-    linear-gradient(130deg, #d0e6ff, #e9f3ff 53%, #b4d8ff);
+  background: #e9f2fc;
 }
 .rc-site #contact button[type="submit"] {
   background: var(--navy);
-  border-radius: 99px;
+  border-radius: 7px;
 }
 .rc-site #contact button[type="submit"]:hover {
   background: var(--electric);
@@ -584,7 +619,7 @@
   padding-top: 0;
 }
 .rc-site #scoping .rounded-rc-card:first-child {
-  background: linear-gradient(145deg, #fff, #e3f2ff);
+  background: #eef6ff;
 }
 .rc-site #scoping .rounded-rc-card:first-child h3 {
   color: #086be8;
@@ -593,7 +628,7 @@
   background: #f8fbff;
 }
 .rc-site #process {
-  background: linear-gradient(115deg, white, #d4e8ff);
+  background: #edf4fb;
 }
 .rc-site #process h2 {
   font-size: clamp(36px, 3.35vw, 52px);
@@ -815,9 +850,6 @@
     width: 29px;
     height: 29px;
   }
-  .rc-eyebrow {
-    font-size: 11px;
-  }
   .rc-summary {
     font-size: 16px;
   }
@@ -846,7 +878,9 @@
   .rc-repeats li {
     font-size: 14px;
   }
-  .rc-voyage {margin-top:-64px;}
+  .rc-voyage {
+    margin-top: -64px;
+  }
   .rc-hero {
     padding-top: 64px;
   }
@@ -859,11 +893,6 @@
   .rc-intro {
     text-align: center;
     width: 100%;
-  }
-  .rc-eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    gap: 10px;
   }
   .rc-hero h1 {
     font-size: min(10.52vw, 72px);
@@ -926,11 +955,11 @@
     gap: 4px;
   }
   .rc-picker {
-    gap: 6px;
+    gap: 0 10px;
     margin: 28px auto 22px;
   }
   .rc-picker button {
-    padding: 10px 13px;
+    padding: 10px 5px;
     min-height: 44px;
     font-size: 13px;
   }
@@ -1038,7 +1067,7 @@
   background: radial-gradient(ellipse at top right, #1e5489, transparent 60%), #091d37;
 }
 .rc-site #process .rounded-rc-panel.bg-rc-ink a {
-  border-radius: 40px;
+  border-radius: 7px;
 }
 .rc-site #contact form :is(input, select, textarea) {
   min-width: 0;

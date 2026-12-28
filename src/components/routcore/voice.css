@@ -1,15 +1,43 @@
 #voice-agent {
   padding: clamp(42px, 6svh, 86px) 0 clamp(76px, 8vw, 130px);
-  background: radial-gradient(ellipse at 50% 65%, #c5dfff88, transparent 65%), linear-gradient(#ffffff9c, #eff7ff);
+  background: #eef5fc;
   scroll-margin-top: 64px;
   overflow: clip;
 }
-#voice-agent h2 {
-  font-size: clamp(40px, 5.5vw, 82px);
+#voice-agent .rc-brief {
+  max-width: 1090px;
+  margin: auto;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: end;
 }
-#voice-agent h2 span {
-  color: var(--electric);
-  white-space: nowrap;
+#voice-agent .rc-brief p {
+  font-size: 17px;
+}
+#voice-agent .rc-voice-links {
+  display: flex;
+  gap: 22px;
+  grid-row: 1/3;
+  grid-column: 2;
+  font-size: 15px;
+}
+#voice-agent .rc-voice-links a:last-child {
+  color: var(--navy);
+}
+@media (max-width: 960px) {
+  #voice-agent .rc-brief {
+    display: block;
+  }
+  #voice-agent .rc-brief p {
+    font-size: 15px;
+    margin: 8px 0;
+    max-width: none;
+  }
+  #voice-agent .rc-voice-links {
+    font-size: 14px;
+  }
 }
 #voice-agent :is(button, summary, input) {
   cursor: pointer;
@@ -33,35 +61,23 @@
 }
 .rc-industries {
   flex-wrap: wrap;
-  gap: 9px;
-  margin: 26px auto;
+  gap: 0;
+  max-width: 1090px;
+  justify-content: flex-start;
+  margin: 26px auto 16px;
 }
 .rc-industries button {
-  border-radius: 999px;
-  border: 1px solid #cedff4;
-  background: #ffffffbf;
-  padding: 0 clamp(14px, 1.6vw, 26px);
-  min-height: 46px;
-  gap: 9px;
+  padding: 0 18px;
+  min-height: 44px;
   font-size: 15px;
   font-weight: 520;
-  color: #2a4465;
-  transition:
-    background 0.2s,
-    color 0.2s,
-    box-shadow 0.2s;
+  border-bottom: 2px solid #cfdeec;
+  color: #25405c;
 }
-.rc-industries button:hover {
-  color: var(--electric);
-  background: white;
-}
+.rc-industries button:hover,
 .rc-industries button[aria-pressed="true"] {
-  background: #086af1;
-  color: #fff;
-  border-color: #086af1;
-  box-shadow:
-    0 6px 15px #0060ee36,
-    inset 0 1px 2px #ffffff5e;
+  color: #065abd;
+  border-color: currentColor;
 }
 .rc-recording {
   display: grid;
@@ -69,13 +85,10 @@
   align-items: start;
   max-width: 1090px;
   margin: auto;
-  border: 1px solid white;
-  border-radius: 36px;
-  padding: 10px;
-  background: linear-gradient(135deg, #e9f4ff, #fff 60%);
-  box-shadow:
-    0 24px 60px -20px #3569af4f,
-    0 3px 12px #2468bb12;
+  border: 1px solid #cfdeed;
+  border-radius: 14px;
+  padding: 8px;
+  background: white;
 }
 .rc-voice-cover {
   position: sticky;
@@ -85,7 +98,7 @@
   overflow: hidden;
   align-self: stretch;
   min-height: 360px;
-  border-radius: 27px;
+  border-radius: 8px;
   background: radial-gradient(ellipse at 50% 41%, #1685ff 0%, #0742b1 29%, #031e59 60%, #041638 96%);
 }
 .rc-voice-art {
@@ -352,15 +365,11 @@
     font-size: min(8.2vw, 44px);
     margin-block: 10px;
   }
-  #voice-agent .rc-brief p:last-child {
-    font-size: 15px;
-    margin: auto;
-    max-width: 330px;
-  }
+
   .rc-industries {
     margin: 16px auto;
-    gap: 7px;
-    max-width: 440px;
+    gap: 0;
+    max-width: 510px;
   }
   .rc-industries button {
     min-height: 40px;
@@ -368,12 +377,10 @@
     gap: 5px;
     padding-inline: 10px;
   }
-  .rc-industries svg {
-    width: 15px;
-  }
+
   .rc-recording {
     display: block;
-    border-radius: 26px;
+    border-radius: 12px;
     max-width: 510px;
     padding: 7px;
   }
@@ -381,7 +388,7 @@
     position: relative;
     top: auto;
     min-height: 104px;
-    border-radius: 20px;
+    border-radius: 6px;
     background: radial-gradient(ellipse at 29% 50%, #087dff, #062b80 42%, #031841 90%);
   }
   .rc-voice-art {
@@ -450,14 +457,25 @@
     flex-direction: column;
   }
 }
+@media (max-width: 510px) {
+  .rc-industries {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rc-industries button {
+    grid-column: span 2;
+    padding-inline: 2px;
+  }
+  .rc-industries button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
 @media (max-width: 380px) {
   .rc-industries button {
     font-size: 12px;
-    padding-inline: 8px;
+    padding-inline: 2px;
   }
-  .rc-industries svg {
-    display: none;
-  }
+
   .rc-call-controls {
     gap: 8px;
   }

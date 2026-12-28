@@ -64,10 +64,9 @@ export const NAV = [
 // ── Hero ───────────────────────────────────────────────────────
 
 export const HERO = {
-  badge: "Custom AI systems & workflows",
-  body: "Routcore builds AI systems that process invoices, update records and answer customers in the tools your team already uses.",
+  body: "Routcore connects the tools your team uses. An invoice arrives by email, its details go into your accounts, and your team only reviews exceptions.",
   primaryCta: { label: "Book a consultation", href: "#contact" },
-  secondaryCta: { label: "See how it works", href: "#services" },
+  secondaryCta: { label: "Try a workflow", href: "#services" },
 } as const;
 
 // ── Trust strip ────────────────────────────────────────────────
@@ -83,7 +82,7 @@ export const TRUST = {
 
 export const PROBLEM = {
   eyebrow: "The problem",
-  title: "Where your team's week goes",
+  title: "Tasks worth reviewing first",
   body: "The same tasks take up the same hours, week after week. This is where it usually shows.",
   rows: [
     {
@@ -103,8 +102,8 @@ export const PROBLEM = {
       body: "Routine questions wait for someone to be free, and customers go elsewhere.",
     },
     {
-      title: "Growth means hiring",
-      body: "Every jump in volume needs another person.",
+      title: "Orders entered twice",
+      body: "Someone copies each order from the store into the dispatch sheet.",
     },
     {
       title: "Knowledge in one person's head",
@@ -266,8 +265,8 @@ export const SERVICES = {
 
 export const SYSTEMS_HEADER = {
   eyebrow: "Example systems",
-  title: "Examples of what we build",
-  body: "A sample from across the business. Yours is scoped to your own process and tools.",
+  title: "Browse by department",
+  body: "Explore 21 examples, from checking invoices to following up on customer enquiries.",
 } as const;
 
 export const SYSTEM_CATEGORIES = [
@@ -515,7 +514,7 @@ export const CONSULTATION = {
 
 export const COMMITMENTS = {
   eyebrow: "Working together",
-  title: "What we need from you, and what we promise",
+  title: "Working with our team",
   needs: {
     title: "What we need from you",
     items: [

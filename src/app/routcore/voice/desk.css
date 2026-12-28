@@ -1,0 +1,566 @@
+.vd {
+  --ink: #0b2440;
+  --text: #40566e;
+  --brand: #075dbc;
+  --line: #d4dee9;
+  --paper: #f2f6fa;
+  color-scheme: light;
+  font:
+    15px/1.5 var(--font-geist-sans),
+    sans-serif;
+  color: var(--text);
+  background: white;
+  min-height: 100svh;
+}
+.vd h1,
+.vd h2,
+.vd h3 {
+  color: var(--ink);
+  letter-spacing: -0.036em;
+  line-height: 1.2;
+  font-weight: 590;
+}
+.vd h1 {
+  font-size: clamp(30px, 3.1vw, 48px);
+}
+.vd h2 {
+  font-size: 24px;
+}
+.vd h3 {
+  font-size: 18px;
+}
+.vd a,
+.vd button {
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 540;
+}
+.vd button {
+  min-height: 40px;
+  cursor: pointer;
+}
+.vd button:disabled,
+.vd fieldset:disabled button {
+  opacity: 0.5;
+  cursor: default;
+}
+.vd button:not(:disabled):hover,
+.vd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vd :focus-visible {
+  outline: 3px solid #268afb;
+  outline-offset: 2px;
+}
+.vd :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #c7d3e1;
+  background: #fff;
+  border-radius: 5px;
+  padding: 10px 11px;
+  color: var(--ink);
+  font:
+    400 15px/1.45 var(--font-geist-sans),
+    sans-serif;
+}
+.vd textarea {
+  resize: vertical;
+}
+.vd input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--brand);
+}
+.vd label {
+  display: block;
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--ink);
+  margin: 18px 0;
+}
+.vd label :is(select, input, textarea) {
+  margin-top: 6px;
+}
+.vd fieldset,
+.vd section,
+.vd aside,
+.vd form,
+.vd div,
+.vd label {
+  min-width: 0;
+}
+.vd .vd-primary,
+.vd .vd-secondary {
+  background: var(--brand);
+  color: white;
+  border-radius: 6px;
+  padding: 10px 17px;
+  min-height: 42px;
+}
+.vd .vd-secondary {
+  background: #e5effc;
+  color: #064591;
+}
+.vd .vd-primary:not(:disabled):hover {
+  background: #084b94;
+  text-decoration: none;
+}
+.vd [role="alert"] {
+  margin: 12px 0;
+  background: #ffefec;
+  border-left: 3px solid #b03824;
+  padding: 12px;
+  color: #902518;
+}
+.vd [role="status"]:not(:empty),
+.vd-note {
+  margin: 10px 0;
+  color: #124e88;
+  font-size: 14px;
+}
+.vd-gate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+}
+.vd-login {
+  margin: auto;
+  width: min(78%, 410px);
+  padding: 44px 0;
+}
+.vd-login form {
+  margin: clamp(45px, 10vh, 120px) 0 28px;
+}
+.vd-login p {
+  margin: 12px 0 32px;
+  font-size: 16px;
+}
+.vd-login button {
+  width: 100%;
+  margin-top: 14px;
+  min-height: 48px;
+}
+.vd-print {
+  background: #063980;
+  color: #78c5ff;
+  position: relative;
+  overflow: hidden;
+}
+.vd-print svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.vd-header,
+.vd-shell {
+  width: min(94%, 1440px);
+  margin: auto;
+}
+.vd-header,
+.vd-row,
+.vd-bar,
+.vd-tools,
+.vd-header nav,
+.vd label.vd-agent {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.vd-header,
+.vd-bar,
+.vd-tools {
+  justify-content: space-between;
+}
+.vd-header {
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+.vd-header nav {
+  gap: 32px;
+}
+.vd-header button {
+  color: var(--text);
+}
+.vd-header nav button {
+  min-height: 75px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.vd-header nav button[aria-current] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.vd-row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vd-bar {
+  margin: clamp(22px, 3vw, 45px) 0;
+}
+.vd label.vd-agent {
+  margin: 0;
+  gap: 10px;
+}
+.vd .vd-agent select {
+  width: auto;
+  max-width: 220px;
+  margin: 0;
+}
+.vd-builder,
+.vd-columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(172px, 19%) minmax(0, 1fr) minmax(270px, 28%);
+  gap: clamp(16px, 2.6vw, 46px);
+  padding-bottom: 90px;
+}
+.vd-list,
+.vd-preview {
+  position: sticky;
+  top: 26px;
+  max-height: calc(100svh - 52px);
+  overflow: auto;
+}
+.vd-list {
+  padding: 2px 6px 10px 2px;
+}
+.vd-list .vd-primary {
+  width: 100%;
+  background: var(--ink);
+}
+.vd-list h3 {
+  font-size: 15px;
+  margin: 28px 8px 10px;
+}
+.vd-list div button {
+  display: flex;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 11px 10px;
+  color: var(--text);
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+.vd-list div button[aria-pressed="true"],
+.vd-call[aria-pressed="true"] {
+  color: #0856ad;
+  background: #ebf4ff;
+  border-left-color: var(--brand);
+}
+.vd-tools {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vd-editor {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(16px, 2.6vw, 46px);
+}
+.vd-instruction-hint {
+  display: block;
+  margin: 4px 0 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+}
+.vd-pair {
+  display: grid;
+  grid-template-columns: 1fr minmax(115px, 28%);
+  gap: 18px;
+}
+.vd-editor > h3 {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 14px;
+}
+.vd-question {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.vd-question span {
+  font-variant-numeric: tabular-nums;
+}
+.vd-question button,
+.vd-branch button {
+  color: #405975;
+  width: 30px;
+}
+.vd-question div {
+  display: flex;
+}
+.vd-branch {
+  display: grid;
+  grid-template-columns: 1fr 30px;
+  align-items: center;
+  column-gap: 8px;
+  border-left: 3px solid #bad8fd;
+  padding-left: 16px;
+  margin: 10px 0 18px;
+}
+.vd-branch label {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  grid-column: 1;
+  margin: 4px 0;
+}
+.vd-branch button {
+  grid-row: 1;
+  grid-column: 2;
+}
+.vd-end {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.vd-preview,
+.vd-columns aside {
+  background: var(--paper);
+  padding: clamp(18px, 2.1vw, 34px);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.vd-small,
+.vd-call small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #536a80;
+}
+.vd-preview p,
+.vd-columns p {
+  margin: 12px 0 18px;
+}
+.vd-paper {
+  background: white;
+  padding: 20px;
+  margin: 20px 0 30px;
+  border-top: 3px solid #156ddc;
+}
+.vd-paper span {
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--brand);
+}
+.vd-paper blockquote {
+  margin: 16px 0 22px;
+  color: var(--ink);
+  font-size: clamp(18px, 1.5vw, 24px);
+  letter-spacing: -0.025em;
+  line-height: 1.38;
+}
+.vd-paper .vd-option {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.vd details {
+  margin: 16px 0;
+}
+.vd summary {
+  cursor: pointer;
+  font-weight: 540;
+  color: var(--ink);
+}
+.vd pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 350px;
+  overflow: auto;
+  margin-block: 15px;
+}
+.vd-columns {
+  grid-template-columns: 1fr 42%;
+  max-width: 1100px;
+}
+.vd-columns aside h3:not(:first-child) {
+  border-top: 1px solid var(--line);
+  margin: 24px 0 12px;
+  padding-top: 24px;
+}
+.vd-columns progress {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+.vd-modes {
+  margin-block: 20px;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+}
+.vd-modes button {
+  color: var(--text);
+  border-bottom: 3px solid transparent;
+}
+.vd-modes button[aria-pressed="true"] {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.vd-review {
+  padding: 20px;
+  background: var(--paper);
+}
+.vd-review label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.vd-review button {
+  margin-right: 10px;
+}
+.vd-history .vd-row {
+  margin: 22px 0;
+}
+.vd-history .vd-row input[type="tel"] {
+  flex: 1;
+  min-width: 150px;
+}
+.vd-call {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  padding: 16px;
+}
+.vd button.vd-call {
+  justify-content: space-between;
+  color: var(--ink);
+}
+.vd-call span:last-child {
+  text-align: right;
+}
+.vd-call small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+}
+@media (max-width: 1040px) {
+  .vd-builder {
+    grid-template-columns: minmax(0, 1fr) 35%;
+  }
+  .vd-list {
+    grid-column: 1/-1;
+    position: static;
+    max-height: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .vd-list .vd-primary {
+    width: auto;
+  }
+  .vd-list h3 {
+    margin: 0;
+  }
+  .vd-list div {
+    width: 100%;
+    display: flex;
+    overflow: auto;
+  }
+  .vd-list div button {
+    flex: none;
+    width: auto;
+    max-width: 230px;
+  }
+  .vd-editor {
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .vd-header,
+  .vd-shell {
+    width: 90%;
+  }
+  .vd-gate {
+    display: block;
+  }
+  .vd-login {
+    width: min(88%, 420px);
+  }
+  .vd-print {
+    display: none;
+  }
+  .vd-header,
+  .vd-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .vd-header {
+    padding-top: 12px;
+  }
+  .vd-header nav {
+    order: 3;
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .vd-header nav button {
+    min-height: 46px;
+    font-size: 13px;
+  }
+  .vd-builder,
+  .vd-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .vd-preview {
+    position: static;
+    max-height: none;
+  }
+  .vd-question {
+    grid-template-columns: 16px 1fr;
+  }
+  .vd-question div {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+  .vd-question button,
+  .vd-branch button {
+    width: 40px;
+  }
+  .vd-pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .vd-pair label {
+    margin: 12px 0 0;
+  }
+  .vd :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: 16px;
+  }
+  .vd-tools h2 {
+    font-size: 20px;
+  }
+  .vd-branch {
+    padding-left: 8px;
+  }
+  .vd-list div {
+    flex-wrap: wrap;
+  }
+  .vd-list div button {
+    font-size: 13px;
+    width: 50%;
+    padding: 7px;
+    line-height: 1.3;
+  }
+  .vd-list h3 {
+    width: 100%;
+  }
+}

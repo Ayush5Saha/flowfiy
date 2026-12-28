@@ -69,3 +69,5 @@ skills-lock.json
 /*.skill
 
 .env*
+
+/.routcore-voice/

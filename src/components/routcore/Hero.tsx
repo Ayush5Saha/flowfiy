@@ -66,12 +66,8 @@ export function Hero({ active, select }: DemoProps) {
         <div className="rc-wrap">
           <div className="rc-stage">
             <div className="rc-intro">
-              <p className="rc-eyebrow">
-                <span className="rc-beacon" />
-                {HERO.badge}
-              </p>
               <h1>
-                <span>Put routine</span> <span>work on</span> <span className="rc-accent">autopilot.</span>
+                <span>Automate</span> <span>the work</span> <span>you repeat.</span>
               </h1>
               <p className="rc-summary">{HERO.body}</p>
               <div className="rc-actions">

@@ -71,7 +71,7 @@ export function Problem() {
           <GlassLoop side="right" />
           <GlassLoop side="left" />
           <h2 className="rc-statement">
-            <span>Less repeat.</span> <span>More time.</span>
+            <span>Where does</span> <span>the week go?</span>
           </h2>
         </div>
         <div className="rc-repeats">

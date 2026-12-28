@@ -80,14 +80,8 @@ export function Services({ active, select }: DemoProps) {
     <section id="services" className="rc-services scroll-mt-16">
       <div className="rc-wrap">
         <div className="rc-brief">
-          <p className="rc-eyebrow">
-            <span className="rc-beacon" />
-            {SERVICES.eyebrow}
-          </p>
-          <h2>
-            See it <span className="rc-accent">in action.</span>
-          </h2>
-          <p>Choose a department and run a sample workflow.</p>
+          <h2>Run a sample workflow</h2>
+          <p>Choose a department to see what starts the work, what Routcore does and where the result goes.</p>
         </div>
         <div className="rc-picker" role="group" aria-label="Department">
           {SERVICES.areas.map((a, i) => (

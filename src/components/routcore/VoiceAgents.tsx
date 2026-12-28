@@ -1,13 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, CarFront, ShoppingBag, Stethoscope, Utensils } from "lucide-react";
 import { VoicePlayer } from "./VoicePlayer";
 import { VoicePricing } from "./VoicePricing";
 import { voiceSamples } from "./voiceSamples";
 import "./voice.css";
-
-const icons = [Building2, Stethoscope, Utensils, CarFront, ShoppingBag];
 
 function VoiceArt() {
   return (
@@ -46,23 +43,17 @@ export function VoiceAgents() {
     <section id="voice-agent" aria-labelledby="rc-voice-heading">
       <div className="rc-wrap">
         <div className="rc-brief">
-          <p className="rc-eyebrow">
-            <span className="rc-beacon" />
-            AI voice agents
-          </p>
-          <h2 id="rc-voice-heading">
-            Hear Routcore <span>on a call.</span>
-          </h2>
-          <p>
-            AI-generated sample calls · <a href="#voice-pricing">Compare rates</a>
-          </p>
+          <h2 id="rc-voice-heading">Listen to a voice agent</h2>
+          <p>Five AI-generated calls in Hinglish and Indian English.</p>
+          <div className="rc-voice-links">
+            <a href="#voice-pricing">Compare rates</a>
+            <a href="/routcore/voice">Admin sign in</a>
+          </div>
         </div>
         <div className="rc-industries" role="group" aria-label="Choose a sample call">
-          {voiceSamples.map((sample, i) => {
-            const Icon = icons[i];
+          {voiceSamples.map((sample) => {
             return (
               <button key={sample.src} type="button" aria-pressed={sample === call} onClick={() => select(sample)}>
-                <Icon size={18} aria-hidden="true" />
                 {sample.industry}
               </button>
             );
