@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { signedIn, sameSite } from "@/lib/voice/auth";
 import { actions, provider, VoiceError } from "@/lib/voice/provider";
 import { library, remove, save } from "@/lib/voice/library";
-import { apiRateLimit, enforceRateLimit, generationRateLimit } from "@/lib/rate-limit";
+import { voiceLimit } from "@/lib/voice/limits";
 
 const reply = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -12,10 +12,7 @@ export async function POST(req: NextRequest) {
   const parsed = actions.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return reply({ error: "Check the required fields and try again." }, 400);
   const input = parsed.data;
-  const limited = await enforceRateLimit(
-    input.action === "start" || input.action === "test" ? generationRateLimit : apiRateLimit,
-    "routcore-voice",
-  );
+  const limited = await voiceLimit(input.action === "start" || input.action === "test" ? "dial" : "api");
   if (limited) return limited;
   try {
     switch (input.action) {

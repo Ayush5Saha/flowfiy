@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyPassword } from "@/lib/admin-auth";
-import { enforceRateLimit, loginRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { voiceLimit } from "@/lib/voice/limits";
 import { cookieName, configured, lifetime, root, sameSite, voiceToken } from "@/lib/voice/auth";
 
 const credentials = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(256) });
@@ -15,7 +16,7 @@ const options = {
 export async function POST(req: NextRequest) {
   if (!sameSite(req)) return NextResponse.json({ error: "Reload this page to sign in." }, { status: 403 });
   if (!configured()) return NextResponse.json({ error: "Voice sign-in is not configured." }, { status: 503 });
-  const limited = await enforceRateLimit(loginRateLimit, "voice-login:" + getClientIp(req));
+  const limited = await voiceLimit("login", getClientIp(req));
   if (limited) return limited;
   const input = credentials.safeParse(await req.json().catch(() => null));
   if (
