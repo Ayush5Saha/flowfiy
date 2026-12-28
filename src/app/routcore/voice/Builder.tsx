@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { templates, blank, workflowSchema, scriptFor, instructionLimit, type Workflow } from "@/lib/voice/workflow";
 import type { Saved } from "@/lib/voice/library";
+import type { Agent } from "@/lib/voice/provider";
+import { Publish } from "./Publish";
 import { message, request } from "./client";
 import { campaigns, type Campaign } from "@/lib/voice/workflow";
 
-function Rehearsal({ w }: { w: Workflow }) {
+function Rehearsal({ w, publishing }: { w: Workflow; publishing: boolean }) {
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<number>();
   const lines = [w.greeting, ...w.questions];
@@ -54,8 +56,9 @@ function Rehearsal({ w }: { w: Workflow }) {
       </div>
       <h3>Script draft</h3>
       <p className="vd-small">
-        Saving keeps this script in Routcore. It doesn’t change what your live agent says. Check the agent before
-        dialing.
+        {publishing
+          ? "Save your workflow, then review and publish it to the selected agent. Saving alone keeps your changes private."
+          : "Saving keeps this script in Routcore. It doesn’t change what your live agent says. Check the agent before dialing."}
       </p>
       <details>
         <summary>Read the full script</summary>
@@ -66,10 +69,16 @@ function Rehearsal({ w }: { w: Workflow }) {
 }
 
 export function Builder({
+  agent,
+  publishing,
+  published,
   launch,
   onDirty,
   run,
 }: {
+  agent?: Agent;
+  publishing: boolean;
+  published: (agent: Agent) => void;
   launch: (w: Workflow) => void;
   onDirty: (v: boolean) => void;
   run: (c: Campaign) => void;
@@ -176,9 +185,14 @@ export function Builder({
       <section className="vd-editor">
         <div className="vd-tools">
           <h2>{current ? "Edit workflow" : active === "new" ? "New workflow" : "Customize template"}</h2>
-          <button className="vd-primary" onClick={() => save(false)}>
-            {saving ? "Saving…" : current ? "Save changes" : "Save workflow"}
-          </button>
+          {publishing && current && !dirty && agent ? (
+            <Publish key={agent.agent_id + current.updated} saved={current} agent={agent}
+              published={published} test={() => launch(current.workflow)} />
+          ) : (
+            <button className="vd-primary" disabled={!!current && !dirty} onClick={() => save(false)}>
+              {saving ? "Saving…" : current ? "Save changes" : "Save workflow"}
+            </button>
+          )}
         </div>
         {error && <p role="alert">{error}</p>}
         <p role="status">{dirty ? "Unsaved changes" : status}</p>
@@ -346,7 +360,7 @@ export function Builder({
         {error && <p role="alert">{error}</p>}
         {status && <p>{status}</p>}
       </section>
-      <Rehearsal w={w} key={active + "-" + w.questions.length + "-" + w.routes.length} />
+      <Rehearsal w={w} publishing={publishing} key={active + "-" + w.questions.length + "-" + w.routes.length} />
     </fieldset>
   );
 }

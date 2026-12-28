@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { numbersFor, scriptFor, workflowSchema } from "./workflow";
+import { matchesWorkflow, numbersFor, workflowSchema } from "./workflow";
 
 export class VoiceError extends Error {
   constructor(
     message: string,
     readonly status = 400,
+    readonly denied = false,
   ) {
     super(message);
   }
@@ -17,6 +18,15 @@ export const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("review"), raw: z.string().max(20000), single: z.boolean() }),
   z.object({ action: z.literal("overview") }),
   z.object({ action: z.literal("agent"), ...agentId }),
+  z.object({
+    action: z.literal("publish"),
+    ...agentId,
+    id: z.string().uuid(),
+    savedAt: z.string().datetime(),
+    agentUpdated: z.string().min(1).max(100),
+    version: id.nullable(),
+    confirmed: z.literal(true),
+  }).strict(),
   z.object({
     action: z.literal("calls"),
     ...agentId,
@@ -55,6 +65,7 @@ const fullAgent = agentSchema.extend({
   prompt: z.string().nullish(),
   first_message: z.string().nullish(),
   live_version_id: id.nullish(),
+  updated_at: z.string().nullish(),
 });
 export type Agent = z.infer<typeof fullAgent>;
 const job = z.object({
@@ -81,31 +92,45 @@ const detail = call.extend({
     .union([z.string(), z.array(z.object({ speaker: z.string().nullish(), text: z.string().nullish() }))])
     .nullish(),
 });
+const paging = z.object({
+  next_cursor: z.string().nullish(),
+  window_start: z.string().nullish(),
+  window_end: z.string().nullish(),
+});
 export type Call = z.infer<typeof detail>;
 export type History = { calls: Call[]; next_cursor?: string | null };
 
-async function api(path: string, body?: object) {
-  const key = process.env.HUMANAWAAZ_API_KEY;
+export async function api(path: string, body?: object, write?: "PUT" | "POST") {
+  const key = (write && process.env.HUMANAWAAZ_PUBLISH_KEY) || process.env.HUMANAWAAZ_API_KEY;
   if (!key) throw new VoiceError("The calling service is not connected.", 503);
   let res: Response;
   try {
     res = await fetch("https://voiceapi.humanawaaz.com/rasen/" + path, {
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      method: body ? "POST" : "GET",
+      method: write ?? (body ? "POST" : "GET"),
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(14000),
       cache: "no-store",
       redirect: "error",
     });
   } catch {
+    if (write) throw new VoiceError("The request timed out. Refresh the agent before trying again.", 502);
     throw new VoiceError(
       body
         ? "No confirmation received. Check dispatch and history before trying again."
-        : "Could not reach The calling service. Try refreshing.",
+        : "Could not reach the calling service. Try refreshing.",
       502,
     );
   }
   if (!res.ok) {
+    if (write) {
+      if (res.status === 401 || res.status === 403)
+        throw new VoiceError("Publishing access is required for this account. Your workflow is still saved.", 403);
+      throw new VoiceError(
+        res.status === 422 ? "The agent rejected the workflow settings." : "Could not confirm the change. Refresh the agent before trying again.",
+        502,
+      );
+    }
     const message: Record<number, string> = {
       401: "Could not connect to your calling account.",
       403: "This action is unavailable for this calling account.",
@@ -118,6 +143,7 @@ async function api(path: string, body?: object) {
     throw new VoiceError(
       message[res.status] ?? "The calling service could not confirm the request. Check history before retrying.",
       res.status === 401 ? 502 : res.status,
+      res.status === 401 || res.status === 403,
     );
   }
   return (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -134,9 +160,7 @@ function oneNumber(raw: string) {
     throw new VoiceError("Enter one valid phone number including its country code.");
   return numbers[0];
 }
-const compact = (value: string) => value.trim().replace(/\s+/g, " ");
-
-export async function provider(input: Action) {
+export async function provider(input: Exclude<Action, { action: "publish" }>) {
   if (input.action === "review") {
     if (input.single) return { numbers: [oneNumber(input.raw)], duplicates: 0 };
     const { numbers, invalid, duplicates } = numbersFor(input.raw);
@@ -148,7 +172,12 @@ export async function provider(input: Action) {
   if (input.action === "overview") {
     // Bootstrap can require a Studio session even on accounts with API access.
     const result = await api("bootstrap").catch(() => api("agents"));
-    return { agents: z.array(agentSchema).parse(result.agents), minutes: balance(result) };
+    return {
+      agents: z.array(agentSchema).parse(result.agents),
+      minutes: balance(result),
+      // The calling key is refused by the update and publish endpoints, so publishing needs its own credential.
+      publishing: !!process.env.HUMANAWAAZ_PUBLISH_KEY,
+    };
   }
   if (input.action === "detail") {
     const data = await api("calls/" + input.call);
@@ -162,13 +191,21 @@ export async function provider(input: Action) {
   }
   if (input.action === "agent") return getAgent();
   if (input.action === "calls") {
-    const query = new URLSearchParams({ days: "30" });
-    if (input.cursor) query.set("cursor", input.cursor);
+    // Later pages are only valid with the first page's window, so it travels inside our cursor.
+    const query = new URLSearchParams(input.cursor ? {} : { days: "30" });
+    const page = new URLSearchParams(input.cursor);
+    for (const key of ["cursor", "window_start", "window_end"]) {
+      const value = page.get(key);
+      if (value) query.set(key, value);
+    }
     if (input.phone) query.set("to_number", oneNumber(input.phone));
     const data = await api(path + "/calls?" + query);
+    const { next_cursor, ...span } = paging.parse(data);
+    const next = new URLSearchParams({ cursor: next_cursor ?? "" });
+    for (const [key, value] of Object.entries(span)) if (value) next.set(key, value);
     return {
       calls: z.array(call).parse(data.calls),
-      next_cursor: z.string().nullish().parse(data.next_cursor),
+      next_cursor: next_cursor ? next.toString() : null,
       minutes: balance(data),
     };
   }
@@ -185,7 +222,7 @@ export async function provider(input: Action) {
   const agent = await getAgent();
   if (agent.state !== "live" || agent.call_direction === "inbound" || agent.live_version_id !== input.version)
     throw new VoiceError("The agent changed or is not available for outbound calls. Refresh before calling.", 409);
-  if (input.workflow && !compact(agent.prompt ?? "").includes(compact(scriptFor(input.workflow))))
+  if (input.workflow && !matchesWorkflow(agent, input.workflow))
     throw new VoiceError(
       "The published agent script does not match this workflow. Choose an agent with a matching script.",
       409,
@@ -199,8 +236,10 @@ export async function provider(input: Action) {
     throw new VoiceError("Use 1–500 valid, unique numbers.");
   try {
     await api(path + "/sync", {});
-  } catch {
-    throw new VoiceError("Recipient sync failed. No calls were placed. Refresh and try again.", 502);
+  } catch (err) {
+    // Sync only refreshes stored recipient details and refuses API keys. The numbers below don't depend on it.
+    if (!(err instanceof VoiceError && err.denied))
+      throw new VoiceError("Recipient sync failed. No calls were placed. Refresh and try again.", 502);
   }
   const data = await api(path + "/calls", { numbers });
   return { job: jobFrom(data), minutes: balance(data) };

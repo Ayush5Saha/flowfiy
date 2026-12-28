@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Agent, Call, History, Job } from "@/lib/voice/provider";
-import { campaigns, retryNumbers, scriptFor, type Campaign, type Workflow } from "@/lib/voice/workflow";
+import { campaigns, retryNumbers, matchesWorkflow, type Campaign, type Workflow } from "@/lib/voice/workflow";
 import { message, request } from "./client";
 
 type Status = { job: Job | null; minutes?: number | null };
@@ -19,10 +19,10 @@ function summary(value: unknown) {
       ? JSON.stringify(value, null, 2)
       : "Summary pending or unavailable.";
 }
-const clean = (value: string) => value.trim().replace(/\s+/g, " ");
 
 export function Calling({
   agent,
+  publishing,
   minutes,
   setMinutes,
   workflow,
@@ -30,6 +30,7 @@ export function Calling({
   history,
 }: {
   agent: Agent;
+  publishing: boolean;
   minutes: number | null;
   setMinutes: (v: number) => void;
   workflow?: Workflow;
@@ -50,7 +51,7 @@ export function Calling({
   const [busy, wait] = useState(false);
   const [rev, refresh] = useState(0);
   const running = job?.state === "running";
-  const matches = !workflow || clean(live?.prompt ?? "").includes(clean(scriptFor(workflow)));
+  const matches = !workflow || !!(live && matchesWorkflow(live, workflow));
   const enabled =
     matches &&
     live?.state === "live" &&
@@ -164,7 +165,9 @@ export function Calling({
                   {matches ? "Published script matches " : "The live prompt does not match "}
                   <b>{workflow.name}</b>.{" "}
                   {!matches &&
-                    "This connection can’t publish new scripts. Choose an agent already running this script."}
+                    (publishing
+                      ? "Return to Workflows to review and publish the saved script, or select a matching agent."
+                      : "Choose an agent already running this script.")}
                 </p>
               )}
               <details>

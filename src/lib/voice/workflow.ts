@@ -60,6 +60,18 @@ export function scriptFor(w: Workflow) {
   ].join("\n");
 }
 
+export function matchesWorkflow(
+  agent: { prompt?: string | null; first_message?: string | null; language?: string | null },
+  workflow: Workflow,
+) {
+  const normalize = (text: string) => text.trim().replace(/\s+/g, " ");
+  return (
+    normalize(agent.prompt ?? "") === normalize(scriptFor(workflow)) &&
+    normalize(agent.first_message ?? "") === normalize(workflow.greeting) &&
+    agent.language?.toLowerCase() === workflow.language.toLowerCase()
+  );
+}
+
 export const templates: Workflow[] = [
   {
     name: "Property viewing",

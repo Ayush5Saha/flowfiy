@@ -325,6 +325,35 @@
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.vd-publish {
+  margin: auto;
+  width: min(520px, 94vw);
+  max-height: 90dvh;
+  padding: clamp(20px, 4vw, 34px);
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.vd-publish::backdrop {
+  background: rgb(5 22 44 / 55%);
+}
+.vd-publish > p {
+  margin: 14px 0;
+}
+.vd-publish .vd-end {
+  justify-content: flex-end;
+}
+.vd-opening {
+  background: var(--paper);
+  padding: 16px;
+  border-left: 3px solid var(--brand);
+}
+.vd-opening p {
+  color: var(--ink);
+  margin-top: 6px;
+}
 .vd-preview,
 .vd-columns aside {
   background: var(--paper);

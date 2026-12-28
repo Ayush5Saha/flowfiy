@@ -82,14 +82,16 @@ export function Desk() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const agent = agents.find((a) => a.agent_id === selected);
   function refresh() {
     setBusy(true);
     setError("");
-    request<{ agents: Agent[]; minutes: number | null }>({ action: "overview" })
+    request<{ agents: Agent[]; minutes: number | null; publishing: boolean }>({ action: "overview" })
       .then((data) => {
         setAgents(data.agents);
         setMinutes(data.minutes);
+        setPublishing(data.publishing);
         select((old) => (data.agents.some((a) => a.agent_id === old) ? old : (data.agents[0]?.agent_id ?? "")));
       })
       .catch((e) => setError(message(e)))
@@ -170,6 +172,9 @@ export function Desk() {
         {error && <p role="alert">{error}</p>}
         {view === "Workflows" ? (
           <Builder
+            agent={agent}
+            publishing={publishing}
+            published={(a) => setAgents((list) => list.map((item) => item.agent_id === a.agent_id ? { ...item, ...a } : item))}
             onDirty={setEditing}
             launch={(w) => navigate("Make calls", w)}
             run={(plan) => navigate("Make calls", undefined, plan)}
@@ -180,6 +185,7 @@ export function Desk() {
           <Calling
             key={agent.agent_id}
             agent={agent}
+            publishing={publishing}
             minutes={minutes}
             setMinutes={setMinutes}
             workflow={workflow}
